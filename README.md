@@ -57,7 +57,7 @@ npx expo export --platform web
 ```
 
 Vercel serves the export from `dist/`. Keep the cross-origin headers in [vercel.json](vercel.json) so the browser
-can run the SQLite WebAssembly worker. From a checkout already linked to the Vercel project, run `npx vercel deploy --prod`.
+can run the SQLite WebAssembly worker. From a checkout already linked to the Vercel project, run `npx vercel deploy --prod`. Thank You!
 
 ## Project layout
 
