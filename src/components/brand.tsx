@@ -1,8 +1,22 @@
 import type { ReactNode } from 'react';
 import { View, type ViewStyle } from 'react-native';
 
-import { makeStyles, useTheme } from '../theme';
+import { forest, makeStyles, useTheme } from '../theme';
+import { Text } from './Text';
 import { Icon, type IconName } from './ui';
+
+export function Brand({ inverse = false }: { inverse?: boolean }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
+  return (
+    <View style={styles.brand}>
+      <View style={[styles.brandMark, inverse && styles.brandMarkInverse]}>
+        <PharmacyCross size={18} color={inverse ? forest.surface : colors.onPrimary} />
+      </View>
+      <Text style={[styles.brandName, inverse && styles.brandNameInverse]}>PharmaCare</Text>
+    </View>
+  );
+}
 
 /** The pharmacy cross: the sign every pharmacy hangs outside. */
 export function PharmacyCross({ size = 22, color }: { size?: number; color?: string }) {
@@ -115,6 +129,11 @@ export function FormGlyph({ form, size = 40, rx }: { form: string; size?: number
   return <View style={[styles.center, tile]}>{drawing}</View>;
 }
 
-const useStyles = makeStyles(() => ({
+const useStyles = makeStyles((colors) => ({
   center: { alignItems: 'center', justifyContent: 'center' },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: 9, flexShrink: 1 },
+  brandMark: { width: 36, height: 36, borderRadius: 10, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+  brandMarkInverse: { backgroundColor: forest.accent },
+  brandName: { fontSize: 19, fontWeight: '700', color: colors.text, letterSpacing: -0.55, flexShrink: 1 },
+  brandNameInverse: { color: forest.text },
 }));

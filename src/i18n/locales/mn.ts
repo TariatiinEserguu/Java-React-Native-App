@@ -279,10 +279,10 @@ export const mn: Record<TranslationKey, string> = {
   'table.showingFirst': '{total} мөрийн эхний {shown}-г харуулж байна',
 
   // ---- Login ----
-  'login.tagline': 'Эмийн сангийн удирдлага',
-  'login.overview': 'Эм, бараа материал, борлуулалтаа нэг дор удирдаарай.',
-  'login.title': 'Тавтай морилно уу',
-  'login.description': 'Эмийн сангийн ажлын хэсэгтээ нэвтэрнэ үү.',
+  'login.tagline': 'Эмийн сангийн ажлаа нэг дор удирдаарай',
+  'login.overview': 'Эмийн үлдэгдэл, дуусах хугацааг шалгаж, борлуулалт болон жороо бүртгээрэй.',
+  'login.title': 'Нэвтрэх',
+  'login.description': 'Эмийн сангийн администраторын үүсгэсэн бүртгэлээр нэвтэрнэ үү.',
   'login.setupTitle': 'Эмийн сангаа тохируулах',
   'login.setupDescription': 'Эмийн сан болон ажилтнуудаа удирдах анхны администраторын бүртгэлийг үүсгэнэ үү.',
   'login.createAdministrator': 'Администратор үүсгэх',
@@ -293,7 +293,7 @@ export const mn: Record<TranslationKey, string> = {
   'login.showPassword': 'Нууц үг харуулах',
   'login.hidePassword': 'Нууц үг нуух',
   'login.submit': 'Нэвтрэх',
-  'login.demoTitle': 'Жишээ бүртгэлүүд',
+  'login.demoTitle': 'Жишээ бүртгэлээр нэвтрэх',
 
   // ---- Dashboard ----
   'dashboard.mySalesToday': 'Миний өнөөдрийн борлуулалт',
@@ -717,7 +717,7 @@ export const mn: Record<TranslationKey, string> = {
   'dbinfo.compact': 'Шахах',
   'dbinfo.compactHint': 'Ашиглагдаагүй хуудсуудгүйгээр файлыг дахин бүтээнэ (VACUUM).',
   'dbinfo.compacted': 'Шахлаа: {before} → {after}',
-  'dashboard.title': 'Тойм',
+  'dashboard.title': 'Өдрийн тойм',
   'dashboard.ordersToday': 'Өнөөдрийн захиалга',
   'dashboard.myOrdersToday': 'Миний өнөөдрийн захиалга',
   'dashboard.viewOrders': 'Захиалга харах',
@@ -726,7 +726,7 @@ export const mn: Record<TranslationKey, string> = {
   'dashboard.receiveStock': 'Бараа хүлээн авах',
   'dashboard.findMedicine': 'Эм хайх',
   'dashboard.attention': 'Анхаарах зүйлс',
-  'dashboard.attention.expired': 'Тавиур дээрх хугацаа дууссан цувралууд',
+  'dashboard.attention.expired': 'Хугацаа дууссан цувралууд',
   'dashboard.attention.expiredHint': 'Борлуулагдахгүйн тулд актлана уу',
   'dashboard.attention.near': '{days} хоногийн дотор хугацаа дуусах',
   'dashboard.attention.nearHint': 'Эхэлж борлуулах эсвэл нийлүүлэгчид буцаана уу',

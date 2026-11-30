@@ -1,7 +1,7 @@
 # PharmaCare — Design Documentation
 
-Planning and design documents for **PharmaCare**, an offline pharmacy management app (Expo / React Native +
-SQLite) for Android and iOS. All diagrams are Mermaid and render directly on GitHub.
+Planning and design documents for **PharmaCare**, an offline pharmacy management app for Android, iOS and web.
+The app uses Expo and SQLite. Mermaid diagrams render directly on GitHub.
 
 | # | Document | What's inside |
 | --- | --- | --- |

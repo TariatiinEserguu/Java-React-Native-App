@@ -5,14 +5,6 @@ import { readPreference, writePreference } from './preferences';
 
 export type ThemeMode = 'light' | 'dark';
 
-/**
- * Every colour in the app comes from one of these tokens; screens never hardcode a hex value.
- *
- * The palette is a pharmacy counter's: the green of the pharmacy cross for the brand and the main
- * action, a cool clinical grey-white ground, and colour for status only where something needs
- * attention (amber: low or expiring soon, red: out or expired). Prescription-only medicines carry
- * their own violet, so "Rx" never reads as a warning.
- */
 export type Palette = {
   bg: string;
   surface: string;
@@ -52,31 +44,31 @@ export type Palette = {
 };
 
 const light: Palette = {
-  bg: '#F5F7F8',
-  surface: '#FFFFFF',
-  surfaceAlt: '#EDF2F3',
-  border: '#DFE7E9',
-  borderStrong: '#A0B0B3',
-  text: '#172C31',
-  muted: '#53686D',
-  primary: '#126C60',
-  primaryPressed: '#0B544A',
-  primarySoft: '#E1F3EE',
+  bg: '#F4F5F0',
+  surface: '#FDFEFA',
+  surfaceAlt: '#EAEEE5',
+  border: '#DCE3D8',
+  borderStrong: '#849584',
+  text: '#1A2922',
+  muted: '#526259',
+  primary: '#245A45',
+  primaryPressed: '#173D2F',
+  primarySoft: '#E5EFE2',
   onPrimary: '#FFFFFF',
   danger: '#C42B2B',
   dangerSoft: '#FCEBEA',
-  success: '#126C60',
-  successSoft: '#E1F3EE',
+  success: '#245A45',
+  successSoft: '#E5EFE2',
   warning: '#A85006',
   warningSoft: '#FDF0DF',
   info: '#2F5BB7',
   infoSoft: '#E8EEFA',
   rx: '#6A3FB5',
   rxSoft: '#F0EAFA',
-  neutralSoft: '#EDF2F3',
-  disabledBg: '#E9EEF0',
-  disabledText: '#687B80',
-  focusRing: '#126C60',
+  neutralSoft: '#EAEEE5',
+  disabledBg: '#E6EAE2',
+  disabledText: '#586359',
+  focusRing: '#245A45',
   overlay: 'rgba(16, 26, 21, 0.45)',
   toastSuccess: '#1B2420',
   toastDanger: '#1B2420',
@@ -88,31 +80,31 @@ const light: Palette = {
 };
 
 const dark: Palette = {
-  bg: '#101A1D',
-  surface: '#172327',
-  surfaceAlt: '#203135',
-  border: '#2A3A3E',
-  borderStrong: '#50666B',
-  text: '#ECF4F4',
-  muted: '#A3B6B8',
-  primary: '#6CD4BE',
-  primaryPressed: '#92E4D3',
-  primarySoft: '#193B37',
-  onPrimary: '#102D29',
+  bg: '#101A16',
+  surface: '#192620',
+  surfaceAlt: '#24362C',
+  border: '#34463A',
+  borderStrong: '#6C8474',
+  text: '#EDF4EA',
+  muted: '#ABBCB0',
+  primary: '#B9DEA9',
+  primaryPressed: '#D6EDCB',
+  primarySoft: '#2C4536',
+  onPrimary: '#182D21',
   danger: '#F47C7C',
   dangerSoft: '#341A1A',
-  success: '#6CD4BE',
-  successSoft: '#193B37',
+  success: '#B9DEA9',
+  successSoft: '#2C4536',
   warning: '#F2B54C',
   warningSoft: '#33260F',
   info: '#93AEF2',
   infoSoft: '#18223A',
   rx: '#BDA4F5',
   rxSoft: '#251C3A',
-  neutralSoft: '#203135',
-  disabledBg: '#203135',
-  disabledText: '#91A4A8',
-  focusRing: '#92E4D3',
+  neutralSoft: '#24362C',
+  disabledBg: '#24362C',
+  disabledText: '#A2B4A8',
+  focusRing: '#D6EDCB',
   overlay: 'rgba(0, 0, 0, 0.62)',
   toastSuccess: '#E8EEEB',
   toastDanger: '#E8EEEB',
@@ -124,6 +116,16 @@ const dark: Palette = {
 };
 
 export const palettes: Record<ThemeMode, Palette> = { light, dark };
+
+// The sign-in panel, side rail and sales card use the same dark brand colours in both themes.
+export const forest = {
+  surface: '#173C31',
+  raised: '#285043',
+  line: '#466A5A',
+  text: '#F5F9F0',
+  muted: '#C5D8CB',
+  accent: '#DBEFAC',
+} as const;
 
 export const monoFont = Platform.select({ ios: 'Menlo', android: 'monospace', default: 'monospace' });
 

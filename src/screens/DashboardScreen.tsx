@@ -14,7 +14,7 @@ import { useI18n } from '../i18n';
 import { can } from '../services/permissions';
 import { getSettings } from '../services/settings';
 import { useUser } from '../session';
-import { makeStyles, radius, radiusLg, useTheme } from '../theme';
+import { forest, makeStyles, radius, radiusLg, useTheme } from '../theme';
 import { orderTone } from './more/OrdersScreen';
 import type { Navigate } from './navigation';
 
@@ -35,7 +35,8 @@ export function DashboardScreen({ onNavigate }: { onNavigate: Navigate }) {
   const { width, fontScale } = useWindowDimensions();
   const compact = width < 600;
   const wide = width >= 1140 && fontScale <= 1.2;
-  const stackMetrics = width < 355 || fontScale > 1.5;
+  const stackMetrics = width < 380 || fontScale > 1.45;
+  const metricLayout = { stacked: stackMetrics, compact: compact && !stackMetrics };
   // Cashiers see their own sales (docs/06-business-rules.md §6.3).
   const ownOnly = !can(user, 'orders.viewAll');
   const { data, error } = useDbQuery(
@@ -75,21 +76,21 @@ export function DashboardScreen({ onNavigate }: { onNavigate: Navigate }) {
       ].filter((item) => item.count > 0)
     : [];
 
-  const newSale = <Button title={t('dashboard.newSale')} icon="add-outline" onPress={() => onNavigate('sell')} style={compact && styles.compactAction} />;
+  const newSale = <Button title={t('dashboard.newSale')} icon="add-outline" onPress={() => onNavigate('sell')} style={compact && styles.compactPrimary} />;
 
   return (
     <ScrollView contentContainerStyle={[screen.content, styles.content, compact && styles.contentCompact]}>
       <View style={[styles.header, wide && styles.headerWide]}>
         <View style={styles.headerText}>
-          <Text accessibilityRole="header" style={[styles.title, compact && styles.titleCompact]}>
+          <Text accessibilityRole="header" aria-level={1} style={[styles.title, compact && styles.titleCompact]}>
             {t('dashboard.title')}
           </Text>
           <View style={styles.dateLine}>
-            <Icon name="calendar-outline" size={16} />
+            <Icon name="calendar-outline" size={15} />
             <Text style={styles.dateText}>{longDate()}</Text>
           </View>
         </View>
-        <View style={styles.actions}>
+        <View style={[styles.actions, wide && styles.actionsWide]}>
           {compact ? newSale : null}
           {can(user, 'stock.receive') ? (
             <Button
@@ -123,14 +124,14 @@ export function DashboardScreen({ onNavigate }: { onNavigate: Navigate }) {
                 value={stats.today_net}
                 format={money}
                 featured
-                stacked={stackMetrics}
+                {...metricLayout}
               />
               <Metric
                 icon="receipt-outline"
                 label={ownOnly ? t('dashboard.myOrdersToday') : t('dashboard.ordersToday')}
                 value={stats.today_orders}
                 note={stats.today_orders > 0 ? t('dashboard.average', { amount: money(stats.today_net / stats.today_orders) }) : undefined}
-                stacked={stackMetrics}
+                {...metricLayout}
               />
             </View>
             <View style={[styles.metricPair, stackMetrics && styles.metricGridStack]}>
@@ -139,9 +140,9 @@ export function DashboardScreen({ onNavigate }: { onNavigate: Navigate }) {
                 label={t('dashboard.sellableUnits')}
                 value={stats.sellable_units}
                 note={tn('count.activeMedicines', stats.active_medicines)}
-                stacked={stackMetrics}
+                {...metricLayout}
               />
-              <Metric icon="layers-outline" label={t('dashboard.stockValue')} value={stats.inventory_value} format={money} stacked={stackMetrics} />
+              <Metric icon="layers-outline" label={t('dashboard.stockValue')} value={stats.inventory_value} format={money} {...metricLayout} />
             </View>
           </View>
 
@@ -168,7 +169,7 @@ function DashboardPanels({
   const recentPanel = (
     <Panel
       title={ownOnly ? t('dashboard.myRecentSales') : t('dashboard.recentSales')}
-      action={<Button title={t('dashboard.viewOrders')} icon="arrow-forward-outline" variant="ghost" small onPress={() => onNavigate('more', 'orders')} />}
+      action={<Button title={t('dashboard.viewOrders')} icon="arrow-forward-outline" variant="ghost" small onPress={() => onNavigate('more', 'orders')} style={styles.panelAction} />}
     >
       {data.recent.length === 0 ? (
         <EmptyState icon="receipt-outline" text={t('dashboard.noSales')} />
@@ -224,7 +225,7 @@ function DashboardPanels({
   );
 
   const attentionPanel = (
-    <Panel title={t('dashboard.attention')}>
+    <Panel title={t('dashboard.attention')} highlighted={attention.length > 0}>
       {attention.length === 0 ? (
         <EmptyState
           icon="checkmark-circle-outline"
@@ -311,7 +312,7 @@ function DashboardPanels({
 }
 
 function Metric({
-  icon, label, value, format = formatNumber, note, featured = false, stacked,
+  icon, label, value, format = formatNumber, note, featured = false, stacked, compact,
 }: {
   icon: IconName;
   label: string;
@@ -320,30 +321,31 @@ function Metric({
   note?: string;
   featured?: boolean;
   stacked: boolean;
+  compact: boolean;
 }) {
   const { colors } = useTheme();
   const styles = useStyles();
 
   return (
-    <View style={[styles.metric, featured && styles.metricFeatured, stacked && styles.metricStacked]}>
+    <View style={[styles.metric, featured && styles.metricFeatured, stacked && styles.metricStacked, compact && styles.metricCompact]}>
       <View style={[styles.metricIcon, featured && styles.metricIconFeatured, stacked && styles.metricIconStacked]}>
-        <Icon name={icon} size={20} color={colors.primary} />
+        <Icon name={icon} size={19} color={featured ? forest.accent : colors.primary} />
       </View>
       <View style={stacked && styles.rowText}>
-        <Text style={styles.metricLabel}>{label}</Text>
-        <CountUp value={value} format={format} style={[styles.metricValue, featured && styles.metricValueFeatured]} />
+        <Text style={[styles.metricLabel, featured && styles.metricLabelFeatured]}>{label}</Text>
+        <CountUp value={value} format={format} style={[styles.metricValue, compact && styles.metricValueCompact, featured && styles.metricValueFeatured]} />
         {note ? <Text style={styles.metricNote}>{note}</Text> : null}
       </View>
     </View>
   );
 }
 
-function Panel({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
+function Panel({ title, action, children, highlighted }: { title: string; action?: ReactNode; children: ReactNode; highlighted?: boolean }) {
   const styles = useStyles();
   return (
     <ListGroup>
-      <View style={styles.panelHeader}>
-        <Text accessibilityRole="header" style={styles.panelTitle}>{title}</Text>
+      <View style={[styles.panelHeader, highlighted && styles.alertHeader]}>
+        <Text accessibilityRole="header" aria-level={2} style={styles.panelTitle}>{title}</Text>
         {action}
       </View>
       {children}
@@ -352,50 +354,57 @@ function Panel({ title, action, children }: { title: string; action?: ReactNode;
 }
 
 const useStyles = makeStyles((colors) => ({
-  content: { paddingTop: 28, gap: 22 },
-  contentCompact: { paddingTop: 16, gap: 16 },
-  header: { gap: 16 },
-  headerWide: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 24 },
-  headerText: { flexShrink: 1, gap: 5 },
-  title: { fontSize: 36, lineHeight: 44, fontWeight: '700', letterSpacing: -1.2, color: colors.text },
-  titleCompact: { fontSize: 29, lineHeight: 36, letterSpacing: -0.8 },
-  dateLine: { flexDirection: 'row', alignItems: 'center', gap: 7 },
-  dateText: { flexShrink: 1, fontSize: 14, color: colors.muted },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' },
-  compactAction: { flexGrow: 1 },
+  content: { paddingTop: 32, gap: 24 },
+  contentCompact: { paddingTop: 22, gap: 18 },
+  header: { gap: 17 },
+  headerWide: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 20 },
+  headerText: { flexShrink: 1, gap: 8 },
+  title: { fontSize: 45, lineHeight: 51, fontWeight: '700', letterSpacing: -1.8, color: colors.text },
+  titleCompact: { fontSize: 34, lineHeight: 40, letterSpacing: -1.2 },
+  dateLine: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 7, paddingVertical: 5, paddingHorizontal: 10, borderRadius: 8, backgroundColor: colors.surfaceAlt },
+  dateText: { flexShrink: 1, fontSize: 13, color: colors.muted },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', flexShrink: 1, gap: 8, alignItems: 'stretch' },
+  actionsWide: { justifyContent: 'flex-end' },
+  compactPrimary: { flexBasis: '100%' },
+  compactAction: { flexGrow: 1, flexBasis: 140, paddingHorizontal: 9 },
   metricGrid: { gap: 12 },
   metricGridWide: { flexDirection: 'row', gap: 14 },
   metricGridStack: { flexDirection: 'column' },
   metricPair: { flex: 1, flexDirection: 'row', gap: 12, minWidth: 0 },
   metric: {
-    flex: 1, minWidth: 0, padding: 15, minHeight: 146, borderWidth: 1, borderColor: colors.border,
+    flex: 1, minWidth: 0, padding: 16, minHeight: 151, borderWidth: 1, borderColor: colors.border,
     borderRadius: radiusLg, backgroundColor: colors.surface,
   },
-  metricFeatured: { backgroundColor: colors.primarySoft, borderColor: colors.primary + '2B' },
+  metricFeatured: { backgroundColor: forest.surface, borderColor: forest.line },
   metricStacked: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 86, paddingVertical: 10 },
+  metricCompact: { paddingHorizontal: 13, minHeight: 140 },
   metricIcon: {
-    width: 36, height: 36, borderRadius: radius, backgroundColor: colors.primarySoft,
-    alignItems: 'center', justifyContent: 'center', marginBottom: 10,
+    width: 36, height: 36, borderRadius: radius, backgroundColor: colors.surfaceAlt,
+    alignItems: 'center', justifyContent: 'center', marginBottom: 11,
   },
-  metricIconFeatured: { backgroundColor: colors.surface },
+  metricIconFeatured: { backgroundColor: forest.raised },
   metricIconStacked: { marginBottom: 0 },
-  metricLabel: { color: colors.muted, fontSize: 13, fontWeight: '500' },
+  metricLabel: { color: colors.muted, fontSize: 14, fontWeight: '500' },
+  metricLabelFeatured: { color: forest.muted },
   metricValue: {
-    color: colors.text, fontSize: 27, fontWeight: '700', lineHeight: 37, letterSpacing: -0.55,
+    color: colors.text, fontSize: 30, fontWeight: '700', lineHeight: 37, letterSpacing: -0.8,
     fontVariant: ['tabular-nums'],
   },
-  metricValueFeatured: { color: colors.primary },
+  metricValueFeatured: { color: forest.accent },
+  metricValueCompact: { fontSize: 26, lineHeight: 34 },
   metricNote: { color: colors.muted, fontSize: 12, marginTop: 1 },
-  panelGrid: { flexDirection: 'row', gap: 18, alignItems: 'flex-start' },
-  column: { gap: 16, minWidth: 0 },
-  columnPrimary: { flex: 1.28 },
+  panelGrid: { flexDirection: 'row', gap: 20, alignItems: 'flex-start' },
+  column: { gap: 18, minWidth: 0 },
+  columnPrimary: { flex: 1.32 },
   columnSecondary: { flex: 1 },
   panelHeader: {
-    paddingHorizontal: 16, minHeight: 54, paddingVertical: 9, flexDirection: 'row', alignItems: 'center',
+    paddingHorizontal: 17, minHeight: 58, paddingVertical: 6, flexDirection: 'row', alignItems: 'center',
     justifyContent: 'space-between', alignContent: 'center', gap: 8, flexWrap: 'wrap',
   },
-  panelTitle: { fontSize: 17, fontWeight: '700', color: colors.text, flexShrink: 1 },
-  panelRow: { paddingVertical: 12, paddingHorizontal: 15 },
+  alertHeader: { backgroundColor: colors.warningSoft },
+  panelTitle: { fontSize: 19, fontWeight: '700', color: colors.text, flexShrink: 1 },
+  panelAction: { minHeight: 44 },
+  panelRow: { paddingVertical: 12, paddingHorizontal: 17 },
   line: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   mark: {
     width: 34, height: 34, borderRadius: radius, alignItems: 'center', justifyContent: 'center',

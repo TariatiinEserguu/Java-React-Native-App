@@ -278,10 +278,10 @@ export const en = {
   'table.showingFirst': 'Showing first {shown} of {total} rows',
 
   // ---- Login ----
-  'login.tagline': 'Pharmacy management',
-  'login.overview': 'Manage medicines, inventory, and sales in one workspace.',
-  'login.title': 'Welcome back',
-  'login.description': 'Sign in to your pharmacy workspace.',
+  'login.tagline': 'Run your pharmacy in one place',
+  'login.overview': 'Check stock and expiry dates, record sales, and track prescriptions.',
+  'login.title': 'Sign in',
+  'login.description': 'Use the account set up for you by your pharmacy administrator.',
   'login.setupTitle': 'Set up your pharmacy',
   'login.setupDescription': 'Create the first administrator account to manage your pharmacy and staff.',
   'login.createAdministrator': 'Create administrator',
@@ -292,7 +292,7 @@ export const en = {
   'login.showPassword': 'Show password',
   'login.hidePassword': 'Hide password',
   'login.submit': 'Log in',
-  'login.demoTitle': 'Sample accounts',
+  'login.demoTitle': 'Use a sample account',
 
   // ---- Dashboard ----
   'dashboard.mySalesToday': 'My sales today',
@@ -716,7 +716,7 @@ export const en = {
   'dbinfo.compact': 'Compact',
   'dbinfo.compactHint': 'Rebuilds the file without its unused pages (VACUUM).',
   'dbinfo.compacted': 'Compacted: {before} → {after}',
-  'dashboard.title': 'Overview',
+  'dashboard.title': 'Daily overview',
   'dashboard.ordersToday': 'Orders today',
   'dashboard.myOrdersToday': 'My orders today',
   'dashboard.viewOrders': 'View orders',
@@ -725,7 +725,7 @@ export const en = {
   'dashboard.receiveStock': 'Receive stock',
   'dashboard.findMedicine': 'Find a medicine',
   'dashboard.attention': 'Needs attention',
-  'dashboard.attention.expired': 'Expired batches on the shelf',
+  'dashboard.attention.expired': 'Expired batches',
   'dashboard.attention.expiredHint': 'Write them off so they can’t be sold',
   'dashboard.attention.near': 'Expiring within {days} days',
   'dashboard.attention.nearHint': 'Sell these first or return them to the supplier',

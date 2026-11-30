@@ -11,7 +11,7 @@ import { ActivityIndicator, Animated, Platform, StyleSheet, useWindowDimensions,
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text } from './src/components/Text';
-import { PharmacyCross } from './src/components/brand';
+import { Brand } from './src/components/brand';
 import { LanguageSwitch, ThemeToggle } from './src/components/PreferenceControls';
 import { ToastProvider } from './src/components/feedback';
 import { duration, timing, useAnimatedNumber, useIndicator, usePop, useReducedMotion } from './src/components/motion';
@@ -28,7 +28,7 @@ import type { Intent, Navigate } from './src/screens/navigation';
 import { SellScreen } from './src/screens/SellScreen';
 import { roleLabel } from './src/services/permissions';
 import { SessionProvider, useSession } from './src/session';
-import { makeStyles, ThemeProvider, transition, useTheme } from './src/theme';
+import { forest, makeStyles, ThemeProvider, transition, useTheme } from './src/theme';
 
 type TabScreen = ComponentType<{ onNavigate: Navigate; intent?: Intent | null }>;
 
@@ -231,19 +231,6 @@ function BottomTabs({ active, onSelect, bottomInset }: { active: string; onSelec
   );
 }
 
-function Brand() {
-  const { colors } = useTheme();
-  const styles = useStyles();
-  return (
-    <View style={styles.brand}>
-      <View style={styles.brandMark}>
-        <PharmacyCross size={17} color={colors.onPrimary} />
-      </View>
-      <Text style={styles.brandText}>PharmaCare</Text>
-    </View>
-  );
-}
-
 function NavRail({ active, onSelect }: { active: string; onSelect: (key: string) => void }) {
   const { t } = useI18n();
   const { user, logout } = useSession();
@@ -253,7 +240,7 @@ function NavRail({ active, onSelect }: { active: string; onSelect: (key: string)
   return (
     <View style={styles.rail}>
       <View style={styles.railBrand}>
-        <Brand />
+        <Brand inverse />
       </View>
       <View accessibilityRole="tablist" accessibilityLabel={t('nav.main')} style={styles.railMenu}>
         {/* The highlight glides to the selected item. */}
@@ -263,10 +250,6 @@ function NavRail({ active, onSelect }: { active: string; onSelect: (key: string)
         ))}
       </View>
       <View style={styles.railFooter}>
-        <View style={styles.railPrefs}>
-          <LanguageSwitch />
-          <ThemeToggle />
-        </View>
         {user ? (
           <View style={styles.userRow}>
             <View style={styles.avatar}>
@@ -283,6 +266,10 @@ function NavRail({ active, onSelect }: { active: string; onSelect: (key: string)
             <IconButton icon="log-out-outline" label={t('common.logout')} onPress={logout} />
           </View>
         ) : null}
+        <View style={styles.railPrefs}>
+          <LanguageSwitch />
+          <ThemeToggle />
+        </View>
       </View>
     </View>
   );
@@ -305,7 +292,8 @@ function TabButton({
   const { colors } = useTheme();
   const styles = useStyles();
   const rail = layout === 'rail';
-  const color = focused ? colors.primary : colors.muted;
+  const color = rail ? (focused ? forest.surface : forest.text) : (focused ? colors.primary : colors.muted);
+  const ring = rail ? { focusRing: forest.accent } : colors;
   // The icon of the newly selected tab gives a small pop.
   const pop = usePop(focused);
   return (
@@ -319,8 +307,8 @@ function TabButton({
       pressScale={rail ? 0.98 : 0.92}
       style={(state: PressState) => [
         rail ? styles.railItem : styles.tab,
-        rail && state.hovered && !focused && { backgroundColor: colors.surfaceAlt + '99' },
-        focusRing(colors, state),
+        rail && state.hovered && !focused && styles.railHover,
+        focusRing(ring, state),
       ]}
     >
       <Animated.View style={focused ? pop : null}>
@@ -337,7 +325,7 @@ const useStyles = makeStyles((colors) => ({
   root: { flex: 1, backgroundColor: colors.bg },
   body: { flex: 1, flexDirection: 'row' },
   workspace: { flex: 1, minWidth: 0 },
-  desktopPane: { paddingHorizontal: 16, paddingTop: 6 },
+  desktopPane: { paddingHorizontal: 20, paddingTop: 8 },
   startup: { alignItems: 'center', justifyContent: 'center', gap: 18, padding: 24 },
   startupError: { color: colors.muted, fontSize: 15, textAlign: 'center' },
   appBar: {
@@ -351,9 +339,6 @@ const useStyles = makeStyles((colors) => ({
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
-  brand: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  brandMark: { width: 36, height: 36, borderRadius: 11, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
-  brandText: { fontSize: 19, fontWeight: '700', color: colors.text, letterSpacing: -0.5 },
   hidden: { display: 'none' },
   tabBar: {
     flexDirection: 'row',
@@ -365,16 +350,17 @@ const useStyles = makeStyles((colors) => ({
   },
   tab: { flex: 1, alignItems: 'center', gap: 2, paddingVertical: 4, minHeight: 48, borderRadius: 8 },
   tabPill: { position: 'absolute', width: PILL_WIDTH, height: 28, borderRadius: 14, backgroundColor: colors.primarySoft },
-  tabLabel: { fontSize: 11, fontWeight: '500', maxWidth: '100%', paddingHorizontal: 2 },
-  rail: { width: 218, paddingHorizontal: 14, paddingVertical: 18, backgroundColor: colors.surface, borderRightWidth: 1, borderRightColor: colors.border },
-  railBrand: { paddingHorizontal: 6, paddingTop: 3, paddingBottom: 32 },
-  railMenu: { gap: 5, flex: 1 },
-  railItem: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingVertical: 9, minHeight: 44, borderRadius: 10, ...transition },
-  railPill: { position: 'absolute', top: 0, left: 0, right: 0, borderRadius: 10, backgroundColor: colors.primarySoft },
-  railLabel: { fontSize: 14, fontWeight: '500', flexShrink: 1 },
-  railFooter: { gap: 14 },
-  userRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 3, paddingTop: 14, borderTopWidth: 1, borderTopColor: colors.border },
-  avatar: { width: 36, height: 36, borderRadius: 12, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+  tabLabel: { fontSize: 11, fontWeight: '500', maxWidth: '100%' },
+  rail: { width: 224, paddingHorizontal: 16, paddingVertical: 20, backgroundColor: forest.surface },
+  railBrand: { paddingHorizontal: 8, paddingTop: 4, paddingBottom: 29, marginBottom: 18, borderBottomWidth: 1, borderColor: forest.line },
+  railMenu: { gap: 6, flex: 1 },
+  railItem: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingVertical: 10, minHeight: 46, borderRadius: 10, ...transition },
+  railHover: { backgroundColor: forest.raised },
+  railPill: { position: 'absolute', top: 0, left: 0, right: 0, borderRadius: 10, backgroundColor: forest.accent },
+  railLabel: { fontSize: 15, fontWeight: '500', flexShrink: 1 },
+  railFooter: { padding: 9, gap: 8, borderRadius: 14, backgroundColor: colors.surface },
+  userRow: { flexDirection: 'row', alignItems: 'center', gap: 7, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: colors.border },
+  avatar: { width: 31, height: 31, borderRadius: 8, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
   avatarText: { color: colors.primary, fontWeight: '700', fontSize: 14 },
   userName: { fontSize: 13, fontWeight: '600', color: colors.text },
   userRole: { fontSize: 12, color: colors.muted },

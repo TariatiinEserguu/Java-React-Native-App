@@ -1,4 +1,4 @@
-# 5. Mobile UI / UX Design
+# 5. Interface and navigation
 
 ## 5.1 Navigation map
 
@@ -28,39 +28,21 @@ flowchart TD
     T5 --> SQL[SQL console — dev only]
 ```
 
-Five tabs is the most a phone bar holds comfortably; less frequent screens go under **More**.
+The same five tabs appear in a bottom bar on phones and a sidebar on wider screens. Less frequent screens go under **More**.
 
 ## 5.2 Screen specifications
 
 ### Login
-- Pharmacy name/logo, username, password (masked, show/hide toggle), **Log in**.
-- Error: "Incorrect username or password" (never says which one was wrong).
-- First launch: demo accounts are listed in a hint box (prototype only).
+- Sign in with a username and password. The password field has a show/hide control.
+- On a fresh database, the form creates the first administrator.
+- With demo mode enabled, **Use a sample account** opens the sample workspace as an administrator, pharmacist or cashier.
+- On wide screens, a photo and short description sit beside the form. On phones, the form follows the app bar.
 
 ### Dashboard
-```
-┌──────────────────────────────┐
-│ PharmaCare        Bat (Pharm)│
-├──────────────────────────────┤
-│ ┌──────────┐ ┌──────────┐    │
-│ │ Today    │ │ Orders   │    │
-│ │ 486,000₮ │ │ 23       │    │
-│ └──────────┘ └──────────┘    │
-│ ┌──────────┐ ┌──────────┐    │
-│ │ Low stock│ │ Expiring │    │
-│ │ 5  ⚠     │ │ 3  ⏱     │    │
-│ └──────────┘ └──────────┘    │
-│ ⛔ 2 batches EXPIRED → review │
-│ Low stock                    │
-│  Amoxicillin 500mg   4 / 20  │
-│  Vitamin C 1000mg    6 / 15  │
-│ Recent sales                 │
-│  PC-…-0023  45,000₮  10:42   │
-├──────────────────────────────┤
-│ 🏠   💊   🛒   📦   ☰        │
-└──────────────────────────────┘
-```
-Tapping a tile opens the filtered list (e.g. low-stock medicines).
+- The heading shows the date alongside shortcuts to a new sale, medicine search, and stock receipt for staff who can receive stock.
+- Four cards show net sales and order count for the day, sellable units, and stock value at cost.
+- **Needs attention** opens the relevant expired, expiring or low-stock filter. On phones this panel appears above recent sales.
+- The wider layout pairs recent sales and low stock with the attention queue and batch expiry list.
 
 ### Medicines (catalogue)
 - Search bar (brand, generic name, barcode) + filter chips: category, *Rx only*, *Low stock*, *Out of stock*, *Inactive*.
@@ -113,7 +95,7 @@ Tapping a tile opens the filtered list (e.g. low-stock medicines).
 
 | Element | Guideline |
 | --- | --- |
-| Colours | Pharmacy-cross green for the brand and the main action, on a cool clinical grey-white; violet marks prescription-only (Rx) medicines. Status colour only where action is needed (amber = low stock or expiring soon, red = out of stock or expired); normal states stay uncoloured, so problems stand out. Defined once as light and dark palettes in `src/theme.tsx`; text and controls meet WCAG AA contrast (4.5:1 text, 3:1 control borders) in both |
+| Colours | Forest green for the sidebar and featured sales card, with light and dark workspace surfaces. Violet marks prescription-only medicines, amber flags low stock or approaching expiry, and red flags expired or out-of-stock items. Shared colours live in `src/theme.tsx`. |
 | Typography | IBM Plex Sans (400/500/600/700): unmistakable I/l/1 and 0/O for drug names and lot numbers, Mongolian Cyrillic and the ₮ sign, tabular figures. 24 pt titles, 15 pt body, 13 pt captions, sentence-case headings; numbers right-aligned |
 | Touch | Minimum 44 × 44 pt targets, 8 pt spacing grid, primary action at bottom within thumb reach |
 | Feedback | Toast for success, inline red text for field errors, confirmation dialog for destructive actions |

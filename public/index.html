@@ -2,9 +2,9 @@
 <html lang="%LANG_ISO_CODE%">
   <head>
     <meta charset="utf-8" />
-    <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
     <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="PharmaCare is an offline pharmacy workspace for medicine inventory, batch expiry, sales, and prescriptions." />
     <title>%WEB_TITLE%</title>
     <!-- Paints the saved (or system) theme and sets the saved language before the app bundle loads, so there is no light flash in dark mode. -->
     <script>
@@ -15,7 +15,7 @@
             theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
           }
           var root = document.documentElement;
-          root.style.backgroundColor = theme === 'dark' ? '#0E1618' : '#F4F7F7';
+          root.style.backgroundColor = theme === 'dark' ? '#101A16' : '#F4F5F0';
           root.style.colorScheme = theme;
           root.dataset.theme = theme;
           var language = localStorage.getItem('pharmacare.language');
@@ -44,7 +44,7 @@
   </head>
 
   <body>
-    <noscript> You need to enable JavaScript to run this app. </noscript>
+    <noscript>Enable JavaScript to open PharmaCare.</noscript>
     <!-- The root element for your Expo app. -->
     <div id="root"></div>
   </body>

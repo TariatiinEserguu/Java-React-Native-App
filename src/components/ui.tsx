@@ -39,7 +39,7 @@ if (Platform.OS === 'web' && typeof window !== 'undefined') {
 }
 
 /** Visible keyboard focus ring (web) shared by every interactive element. */
-export function focusRing(colors: Palette, state: PressState): ViewStyle {
+export function focusRing(colors: Pick<Palette, 'focusRing'>, state: PressState): ViewStyle {
   return state.focused && keyboardNavigation && Platform.OS === 'web'
     ? { outlineWidth: 2, outlineColor: colors.focusRing, outlineStyle: 'solid', outlineOffset: 2 }
     : {};

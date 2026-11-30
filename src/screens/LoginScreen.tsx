@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
-import { Animated, KeyboardAvoidingView, Platform, ScrollView, useWindowDimensions, View } from 'react-native';
+import { Animated, Image, KeyboardAvoidingView, Platform, ScrollView, useWindowDimensions, View } from 'react-native';
 
-import { PharmacyCross } from '../components/brand';
+import { Brand } from '../components/brand';
 import { Enter, useShake } from '../components/motion';
 import { LanguageSwitch, ThemeToggle } from '../components/PreferenceControls';
 import { Text } from '../components/Text';
@@ -12,10 +12,10 @@ import { DEMO_ACCOUNTS } from '../db/seed';
 import { useI18n } from '../i18n';
 import { roleLabel } from '../services/permissions';
 import { useSession } from '../session';
-import { makeStyles, useTheme } from '../theme';
+import { forest, makeStyles, useTheme } from '../theme';
 
 const SPLIT_BREAKPOINT = 960;
-const ILLUSTRATION_CELLS = [0, 1, 2, 3, 4, 5];
+const blisterPack = require('../../assets/blister-pack.jpg');
 
 export function LoginScreen() {
   const { createAdministrator, login, needsSetup, retrySetupCheck, setupError } = useSession();
@@ -24,7 +24,7 @@ export function LoginScreen() {
   const styles = useStyles();
   const { width } = useWindowDimensions();
   const split = width >= SPLIT_BREAKPOINT;
-  const compact = width < 360;
+  const spacious = width >= 1240;
   const [fullName, setFullName] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -55,13 +55,8 @@ export function LoginScreen() {
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.root}>
-      <View style={[styles.topBar, split && styles.topBarWide, compact && styles.topBarCompact]}>
-        <View style={styles.brand}>
-          <View style={[styles.brandMark, compact && styles.brandMarkCompact]}>
-            <PharmacyCross size={18} color={colors.onPrimary} />
-          </View>
-          <Text style={[styles.brandName, compact && styles.brandNameCompact]}>PharmaCare</Text>
-        </View>
+      <View style={[styles.topBar, split && styles.topBarWide]}>
+        <Brand />
         <View style={styles.preferences}>
           <LanguageSwitch />
           <ThemeToggle />
@@ -71,15 +66,17 @@ export function LoginScreen() {
       <ScrollView style={styles.scroll} contentContainerStyle={[styles.layout, split && styles.layoutWide]} keyboardShouldPersistTaps="handled">
         {split ? (
           <View style={styles.hero}>
-            <View style={styles.heroCopy}>
-              <Text style={styles.heroTitle}>{t('login.tagline')}</Text>
+            <View style={[styles.heroCopy, spacious && styles.heroCopyWide]}>
+              <Text style={[styles.heroTitle, spacious && styles.heroTitleWide]}>{t('login.tagline')}</Text>
               <Text style={styles.heroDescription}>{t('login.overview')}</Text>
             </View>
-            <PharmacyIllustration />
+            <View style={styles.photoFrame}>
+              <Image source={blisterPack} resizeMode="cover" style={styles.heroPhoto} accessible={false} aria-hidden />
+            </View>
           </View>
         ) : null}
 
-        <View style={[styles.formPane, compact && styles.formPaneCompact]}>
+        <View style={[styles.formPane, split && styles.formPaneWide]}>
           <Enter style={styles.form} offset={10}>
             {setupError ? (
               <View style={styles.fields}>
@@ -91,7 +88,7 @@ export function LoginScreen() {
             ) : (
               <>
                 <View style={styles.formHeading}>
-                  <Text accessibilityRole="header" style={[styles.title, compact && styles.titleCompact]}>{t(needsSetup ? 'login.setupTitle' : 'login.title')}</Text>
+                  <Text accessibilityRole="header" aria-level={1} style={[styles.title, split && styles.titleWide]}>{t(needsSetup ? 'login.setupTitle' : 'login.title')}</Text>
                   <Text style={styles.subtitle}>{t(needsSetup ? 'login.setupDescription' : 'login.description')}</Text>
                 </View>
                 <Animated.View style={[styles.fields, shake.style]}>
@@ -135,14 +132,21 @@ export function LoginScreen() {
                       />
                     )}
                   />
-                  <Button title={t(needsSetup ? 'login.createAdministrator' : 'login.submit')} onPress={() => submit()} loading={busy} disabled={!canSubmit} style={styles.submit} />
+                  <Button
+                    title={t(needsSetup ? 'login.createAdministrator' : 'login.submit')}
+                    icon={needsSetup ? 'person-add-outline' : 'log-in-outline'}
+                    onPress={() => submit()}
+                    loading={busy}
+                    disabled={!canSubmit}
+                    style={styles.submit}
+                  />
                 </Animated.View>
               </>
             )}
 
             <View style={styles.support}>
               <View style={styles.privacy}>
-                <Icon name="lock-closed-outline" size={16} color={colors.primary} />
+                <Icon name="shield-checkmark-outline" size={18} color={colors.primary} />
                 <Text style={styles.privacyText}>{t('login.localData')}</Text>
               </View>
               {demoMode && needsSetup === false ? (
@@ -187,82 +191,44 @@ export function LoginScreen() {
   );
 }
 
-/** A decorative prescription sheet and blister pack built from native views. */
-function PharmacyIllustration() {
-  const styles = useStyles();
-  return (
-    <View style={styles.illustration} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden>
-      <View style={styles.orbitOuter} />
-      <View style={styles.orbitInner} />
-      <View style={styles.orbitPoint} />
-      <View style={styles.prescription}>
-        <View style={styles.prescriptionMark}><PharmacyCross size={22} color="#C9F4DF" /></View>
-        <View style={styles.prescriptionLine} />
-        <View style={[styles.prescriptionLine, styles.prescriptionLineShort]} />
-        <View style={styles.prescriptionRule} />
-        <View style={styles.prescriptionLine} />
-        <View style={[styles.prescriptionLine, styles.prescriptionLineShort]} />
-      </View>
-      <View style={styles.blister}>
-        {ILLUSTRATION_CELLS.map((cell) => (
-          <View key={cell} style={styles.blisterCell}>
-            <View style={styles.pill} />
-          </View>
-        ))}
-      </View>
-    </View>
-  );
-}
-
 const useStyles = makeStyles((colors) => ({
-  root: { flex: 1, backgroundColor: colors.surface },
+  root: { flex: 1, backgroundColor: colors.bg },
   scroll: { flex: 1 },
-  topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 14, borderBottomWidth: 1, borderColor: colors.border, gap: 10 },
-  topBarWide: { paddingHorizontal: 36, paddingVertical: 16 },
-  topBarCompact: { paddingHorizontal: 14, gap: 8 },
-  brand: { flexDirection: 'row', alignItems: 'center', gap: 9, flexShrink: 1 },
-  brandMark: { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary },
-  brandMarkCompact: { width: 32, height: 32 },
-  brandName: { fontWeight: '700', color: colors.text, fontSize: 19, letterSpacing: -0.55, flexShrink: 1 },
-  brandNameCompact: { fontSize: 17 },
+  topBar: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16,
+    paddingVertical: 14, borderBottomWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, gap: 8,
+  },
+  topBarWide: { paddingHorizontal: 36, minHeight: 74 },
   preferences: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   layout: { flexGrow: 1 },
-  layoutWide: { flexDirection: 'row', padding: 24, gap: 24, minHeight: 650 },
-  hero: { flex: 1, minWidth: 0, borderRadius: 24, backgroundColor: '#0C3834', padding: 40, justifyContent: 'center', overflow: 'hidden' },
-  heroCopy: { width: '100%', maxWidth: 440, alignSelf: 'center', gap: 13 },
-  heroTitle: { color: '#F4FCF8', fontSize: 42, lineHeight: 47, letterSpacing: -1.4, fontWeight: '700' },
-  heroDescription: { color: '#C0DBD2', fontSize: 17, lineHeight: 25, maxWidth: 340 },
-  formPane: { flex: 1, minWidth: 0, alignItems: 'center', justifyContent: 'center', paddingVertical: 40, paddingHorizontal: 24 },
-  formPaneCompact: { paddingVertical: 24, paddingHorizontal: 20 },
-  form: { width: '100%', maxWidth: 420 },
-  formHeading: { marginBottom: 28, gap: 7 },
-  title: { fontSize: 38, lineHeight: 43, letterSpacing: -1.35, fontWeight: '700', color: colors.text },
-  titleCompact: { fontSize: 32, lineHeight: 37, letterSpacing: -0.9 },
-  subtitle: { color: colors.muted, fontSize: 16, lineHeight: 23 },
-  fields: { gap: 5 },
-  input: { minHeight: 50 },
-  submit: { minHeight: 50, marginTop: 4 },
-  support: { marginTop: 26, gap: 8 },
+  layoutWide: { flexDirection: 'row', alignSelf: 'center', width: '100%', maxWidth: 1520, padding: 28, gap: 24, minHeight: 650 },
+  hero: { flex: 1.12, minWidth: 0, borderRadius: 24, backgroundColor: forest.surface, padding: 16 },
+  heroCopy: { gap: 16, paddingTop: 29, paddingBottom: 29, paddingHorizontal: 22 },
+  heroCopyWide: { paddingTop: 36, paddingBottom: 38, paddingHorizontal: 32 },
+  heroTitle: { color: forest.text, fontSize: 46, lineHeight: 49, letterSpacing: -1.8, fontWeight: '700', maxWidth: 490 },
+  heroTitleWide: { fontSize: 60, lineHeight: 61, letterSpacing: -2.6, maxWidth: 560 },
+  heroDescription: { color: forest.muted, fontSize: 17, lineHeight: 25, maxWidth: 420 },
+  photoFrame: { flex: 1, minHeight: 240, borderRadius: 13, overflow: 'hidden', backgroundColor: forest.raised },
+  heroPhoto: { position: 'absolute', width: '100%', height: '100%' },
+  formPane: { flex: 1, minWidth: 0, alignItems: 'center', paddingVertical: 42, paddingHorizontal: 22 },
+  formPaneWide: { justifyContent: 'center', paddingHorizontal: 42 },
+  form: { width: '100%', maxWidth: 400 },
+  formHeading: { marginBottom: 26, gap: 10 },
+  title: { fontSize: 35, lineHeight: 39, letterSpacing: -1.1, fontWeight: '700', color: colors.text },
+  titleWide: { fontSize: 45, lineHeight: 49, letterSpacing: -1.7 },
+  subtitle: { color: colors.muted, fontSize: 16, lineHeight: 24 },
+  fields: { gap: 3 },
+  input: { minHeight: 52, fontSize: 16 },
+  submit: { minHeight: 52, marginTop: 4 },
+  support: { marginTop: 24, paddingTop: 18, borderTopWidth: 1, borderColor: colors.border, gap: 8 },
   privacy: { flexDirection: 'row', gap: 8, alignItems: 'center' },
   privacyText: { color: colors.muted, fontSize: 13, lineHeight: 19, flexShrink: 1 },
-  sampleToggle: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, paddingHorizontal: 3, borderRadius: 6 },
-  sampleText: { color: colors.muted, fontSize: 13, fontWeight: '500' },
+  sampleToggle: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingHorizontal: 10, borderRadius: 8, backgroundColor: colors.primarySoft },
+  sampleText: { color: colors.primary, fontSize: 14, fontWeight: '600' },
   sampleList: { gap: 6 },
   sampleAccount: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, paddingVertical: 8, minHeight: 48, gap: 10, borderWidth: 1, borderColor: colors.border, borderRadius: 9 },
   sampleAccountHover: { backgroundColor: colors.surfaceAlt },
   sampleIdentity: { flex: 1, minWidth: 0 },
   sampleRole: { color: colors.text, fontSize: 14, fontWeight: '600' },
   sampleName: { color: colors.muted, fontSize: 12 },
-  illustration: { width: 304, height: 288, alignSelf: 'center', marginTop: 28 },
-  orbitOuter: { position: 'absolute', left: 10, top: 0, width: 284, height: 284, borderWidth: 1, borderRadius: 142, borderColor: '#28635A' },
-  orbitInner: { position: 'absolute', left: 37, top: 27, width: 230, height: 230, borderWidth: 1, borderRadius: 115, borderColor: '#28635A', backgroundColor: '#124640' },
-  orbitPoint: { position: 'absolute', top: 37, right: 49, width: 10, height: 10, borderRadius: 5, backgroundColor: '#82CCB2' },
-  prescription: { position: 'absolute', left: 64, top: 43, width: 136, height: 176, gap: 10, padding: 15, borderWidth: 1, borderColor: '#599083', borderRadius: 16, backgroundColor: '#205D53', transform: [{ rotate: '-15deg' }] },
-  prescriptionMark: { width: 42, height: 42, borderRadius: 13, backgroundColor: '#397F6E', alignItems: 'center', justifyContent: 'center', marginBottom: 3 },
-  prescriptionLine: { height: 3, borderRadius: 2, width: '88%', backgroundColor: '#69A797' },
-  prescriptionLineShort: { width: '53%' },
-  prescriptionRule: { width: '100%', height: 1, backgroundColor: '#407C70', marginVertical: 3 },
-  blister: { position: 'absolute', left: 146, top: 88, width: 122, height: 156, padding: 10, gap: 6, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignContent: 'center', backgroundColor: '#9BDDCA', borderColor: '#CCF1E3', borderWidth: 2, borderRadius: 18, transform: [{ rotate: '15deg' }] },
-  blisterCell: { width: 42, height: 39, borderRadius: 11, backgroundColor: '#81C9B5', borderWidth: 1, borderColor: '#B4E6D9', alignItems: 'center', justifyContent: 'center' },
-  pill: { width: 23, height: 11, borderRadius: 6, backgroundColor: '#E0F8EC', borderBottomWidth: 2, borderColor: '#BDDFD1', transform: [{ rotate: '-12deg' }] },
 }));
