@@ -1,5 +1,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { sampleCategories, sampleMedicines } from '../db/sampleCatalog';
+import { runInTransaction } from '../db/transaction';
 import { assertCan, type SessionUser } from './permissions';
 import { Checker } from './validate';
 import { t } from '../i18n/core';
@@ -118,6 +120,39 @@ export async function updateMedicine(db: SQLiteDatabase, actor: SessionUser, id:
 export async function setMedicineActive(db: SQLiteDatabase, actor: SessionUser, id: number, active: boolean) {
   assertCan(actor, 'medicines.write');
   await db.runAsync('UPDATE medicines SET is_active = ? WHERE medicine_id = ?', active ? 1 : 0, id);
+}
+
+export async function addSampleMedicines(db: SQLiteDatabase, actor: SessionUser) {
+  assertCan(actor, 'categories.write');
+  assertCan(actor, 'medicines.write');
+
+  return runInTransaction(db, async (tx) => {
+    const categoryIds: (number | undefined)[] = [];
+    for (const [name, description] of sampleCategories) {
+      await tx.runAsync(
+        'INSERT INTO categories (category_name, description) VALUES (?, ?) ON CONFLICT(category_name) DO NOTHING',
+        name, description
+      );
+      const category = await tx.getFirstAsync<{ category_id: number }>(
+        'SELECT category_id FROM categories WHERE category_name = ? AND is_active = 1', name
+      );
+      categoryIds.push(category?.category_id);
+    }
+
+    let added = 0;
+    for (const [brand, generic, strength, form, unit, category, price, min, rx] of sampleMedicines) {
+      const categoryId = categoryIds[category];
+      if (categoryId === undefined) continue;
+      const result = await tx.runAsync(
+        `INSERT INTO medicines (category_id, brand_name, generic_name, strength, dosage_form, unit,
+                                selling_price, min_stock_level, requires_prescription)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`,
+        categoryId, brand, generic, strength, form, unit, price, min, rx
+      );
+      added += result.changes;
+    }
+    return added;
+  });
 }
 
 // ---- Suppliers ----

@@ -4,7 +4,7 @@ import { ScrollView, View } from 'react-native';
 
 import { Text } from '../components/Text';
 import { FormGlyph } from '../components/brand';
-import { confirmAction } from '../components/feedback';
+import { confirmAction, useToast } from '../components/feedback';
 import { FormModal } from '../components/FormModal';
 import { useAction, useSubmit } from '../components/hooks';
 import { SelectField } from '../components/SelectField';
@@ -33,7 +33,7 @@ import { useDbQuery } from '../db/DataContext';
 import { listBatches, listCategories, listMedicines, type Medicine, type MedicineFilter } from '../db/repository';
 import { daysLabel, formatNumber, medicineLabel, money, shortDate } from '../format';
 import { useI18n, type TranslationKey } from '../i18n';
-import { createMedicine, DOSAGE_FORMS, setMedicineActive, updateMedicine, type DosageForm, type MedicineInput } from '../services/catalog';
+import { addSampleMedicines, createMedicine, DOSAGE_FORMS, setMedicineActive, updateMedicine, type DosageForm, type MedicineInput } from '../services/catalog';
 import { can } from '../services/permissions';
 import { getSettings } from '../services/settings';
 import { useUser } from '../session';
@@ -70,6 +70,7 @@ export function MedicinesScreen({ intent, onNavigate }: { intent?: Intent | null
   const db = useSQLiteContext();
   const user = useUser();
   const canEdit = can(user, 'medicines.write');
+  const canAddSamples = canEdit && can(user, 'categories.write');
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<MedicineFilter>('all');
   const [categoryId, setCategoryId] = useState<number | null>(null);
@@ -91,8 +92,29 @@ export function MedicinesScreen({ intent, onNavigate }: { intent?: Intent | null
   const [editing, setEditing] = useState<Medicine | 'new' | null>(null);
   const [form, setForm] = useState<Form>(emptyForm(10));
   const [detail, setDetail] = useState<Medicine | null>(null);
+  const [addingSamples, setAddingSamples] = useState(false);
   const { errors, error: saveError, saving, submit, reset } = useSubmit();
   const run = useAction();
+  const toast = useToast();
+
+  const addSamples = async () => {
+    const label = t('medicines.addSamples');
+    if (!(await confirmAction(label, t('medicines.samplesConfirm'), label))) return;
+    setAddingSamples(true);
+    try {
+      await run(async () => {
+        const added = await addSampleMedicines(db, user);
+        if (added > 0) {
+          setSearch('');
+          setFilter('all');
+          setCategoryId(null);
+        }
+        toast(added > 0 ? t('medicines.samplesAdded', { count: added }) : t('medicines.samplesNone'));
+      });
+    } finally {
+      setAddingSamples(false);
+    }
+  };
 
   const openNew = async () => {
     const settings = await getSettings(db);
@@ -170,6 +192,18 @@ export function MedicinesScreen({ intent, onNavigate }: { intent?: Intent | null
                 <Chip key={key} label={t(label)} active={filter === key} onPress={() => setFilter(key)} />
               ))}
             </View>
+            {canAddSamples ? (
+              <Button
+                title={t('medicines.addSamples')}
+                variant="secondary"
+                icon="download-outline"
+                small
+                style={styles.sampleButton}
+                loading={addingSamples}
+                disabled={!medicines || !categories}
+                onPress={addSamples}
+              />
+            ) : null}
           </View>
           {error || categoryError ? <View style={styles.status}><ErrorBanner message={error ?? categoryError ?? ''} /></View> : null}
           {!medicines && !error ? <View style={styles.status}><LoadingState /></View> : null}
@@ -357,6 +391,7 @@ const useStyles = makeStyles((colors) => ({
   searchField: { flex: 1, minWidth: 0 },
   categoryFilter: { width: '34%', maxWidth: 240 },
   chips: { gap: 6, flexDirection: 'row', flexWrap: 'wrap' },
+  sampleButton: { alignSelf: 'flex-start', marginTop: 12 },
   status: { padding: 16 },
   tableHeading: { backgroundColor: colors.surfaceAlt, borderBottomWidth: 1, borderBottomColor: colors.border, paddingVertical: 11, paddingHorizontal: 16 },
   columnHeading: { color: colors.muted, fontSize: 12, fontWeight: '600' },
