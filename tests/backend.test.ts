@@ -10,7 +10,7 @@ import { REPORTS } from '../src/db/reports';
 import { setLanguage } from '../src/i18n/core';
 import { migrate } from '../src/db/migrations';
 import { BUSINESS_TABLES } from '../src/db/schema';
-import { addSampleMedicines, createMedicine, updateMedicine } from '../src/services/catalog';
+import { createMedicine, importEmonosMedicines, updateMedicine } from '../src/services/catalog';
 import { adjustStock, insertBatch, receiveBatch, writeOffStock } from '../src/services/inventory';
 import { hashPassword, pbkdf2Sha256, sha256, toHex, verifyPassword } from '../src/services/password';
 import { PermissionError, type SessionUser } from '../src/services/permissions';
@@ -70,24 +70,28 @@ describe('schema and seed', () => {
     assert.equal(await count('orders'), before);
   });
 
-  test('an administrator can import sample medicines into an empty workspace once', async () => {
+  test('an administrator can import the eMonos catalog into an empty workspace once', async () => {
     const workspace = openTestDb();
     await migrate(workspace, { seed: false });
 
-    await assert.rejects(addSampleMedicines(workspace, pharmacist), PermissionError);
-    const imported = await addSampleMedicines(workspace, admin);
+    await assert.rejects(importEmonosMedicines(workspace, pharmacist), PermissionError);
+    const imported = await importEmonosMedicines(workspace, admin);
     assert.equal(imported, 24);
-    assert.equal(await addSampleMedicines(workspace, admin), 0);
+    assert.equal(await importEmonosMedicines(workspace, admin), 0);
 
     const medicines = await listMedicines(workspace, {});
     assert.equal(medicines.length, imported);
-    assert.equal(new Set(medicines.map((medicine) => medicine.category_id)).size, 8);
+    assert.equal(new Set(medicines.map((medicine) => medicine.category_id)).size, 7);
     assert.ok(medicines.every((medicine) => medicine.sellable_stock === 0 && medicine.barcode === null));
     assert.deepEqual(await workspace.getAllAsync('PRAGMA foreign_key_check'), []);
+    const [antibiotic] = await listMedicines(workspace, { search: 'Амоксициллин', filter: 'rx' });
+    assert.equal(antibiotic.requires_prescription, 1);
 
-    await workspace.runAsync("UPDATE medicines SET selling_price = 12345 WHERE brand_name = 'ParaCare'");
-    assert.equal(await addSampleMedicines(workspace, admin), 0);
-    const [edited] = await listMedicines(workspace, { search: 'ParaCare', filter: 'all' });
+    const [paracetamol] = await listMedicines(workspace, { search: 'Парацетамол' });
+    assert.equal(paracetamol.selling_price, 1150);
+    await workspace.runAsync('UPDATE medicines SET selling_price = 12345 WHERE medicine_id = ?', paracetamol.medicine_id);
+    assert.equal(await importEmonosMedicines(workspace, admin), 0);
+    const [edited] = await listMedicines(workspace, { search: 'Парацетамол' });
     assert.equal(edited.selling_price, 12345);
   });
 

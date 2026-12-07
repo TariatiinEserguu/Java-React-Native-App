@@ -26,8 +26,9 @@ For Android or iOS, run `npm start` and open the project in Expo Go or use an em
 On a fresh database, create the first administrator. Set the pharmacy name under **More → Settings**,
 then add a category and a medicine before receiving stock. Use **More → Staff accounts** to add a pharmacist or cashier.
 
-To populate the catalog with examples, sign in as an administrator and choose **Medicines → Add sample medicines**.
-The examples include categories and prices, with zero stock.
+To import real product listings, sign in as an administrator and choose **Medicines → Import eMonos catalog**.
+The [eMonos](https://emonos.mn/) snapshot includes listed prices as of December 7, 2026 and starts each product at zero stock.
+The [catalog data](src/db/emonosCatalog.ts) records the eMonos product ID for each entry.
 
 To try the app with sample inventory and sales, start Expo in demo mode and choose **Use a sample account** on the sign-in screen.
 
