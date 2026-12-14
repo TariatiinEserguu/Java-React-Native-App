@@ -11,7 +11,7 @@ Android, iOS and the web with Expo and SQLite. Each device or browser profile ke
 | --- | --- |
 | <img src="docs/screenshots/mobile-inventory.png" alt="Inventory batches and expiry filters on a phone" width="270"> | <img src="docs/screenshots/dark-mode-receipt.png" alt="Completed checkout receipt with payment and line items" width="510"> |
 
-The screenshots use sample records. See also the [sign-in screen](docs/screenshots/sign-in.jpg).
+The screenshots use sample records and show the previous visual theme. The current UI uses navy, electric blue and lime with illustrated panels and animated interactions. See also the previous [sign-in screen](docs/screenshots/sign-in.jpg).
 
 ## Run locally
 
@@ -74,4 +74,4 @@ can run the SQLite WebAssembly worker. From a checkout already linked to the Ver
 | `src/services/` | Checkout, inventory, permissions and backups |
 | `tests/` | Database, workflow and translation tests |
 
-Sign-in photo by [Melany](https://unsplash.com/photos/a-close-up-of-a-pack-of-pills-on-a-table-VK8-NUvKdqQ).
+Bundled blister-pack photo by [Melany](https://unsplash.com/photos/a-close-up-of-a-pack-of-pills-on-a-table-VK8-NUvKdqQ).

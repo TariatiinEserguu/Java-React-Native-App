@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 import { ScrollView, useWindowDimensions, View } from 'react-native';
 
 import { FormGlyph } from '../components/brand';
+import { CareArtwork } from '../components/CareArtwork';
+import { Enter } from '../components/motion';
 import { Text } from '../components/Text';
 import {
   Badge, Button, CountUp, EmptyState, ErrorBanner, Icon, ListGroup, ListItem,
@@ -14,7 +16,7 @@ import { useI18n } from '../i18n';
 import { can } from '../services/permissions';
 import { getSettings } from '../services/settings';
 import { useUser } from '../session';
-import { forest, makeStyles, radius, radiusLg, useTheme } from '../theme';
+import { cardShadow, forest, makeStyles, radius, radiusLg, useTheme } from '../theme';
 import { orderTone } from './more/OrdersScreen';
 import type { Navigate } from './navigation';
 
@@ -116,6 +118,18 @@ export function DashboardScreen({ onNavigate }: { onNavigate: Navigate }) {
       {!data && !error ? <LoadingState rows={3} /> : null}
       {data && stats ? (
         <>
+          <Enter delay={40} style={[styles.welcome, compact && styles.welcomeCompact]}>
+            <View style={styles.welcomeCopy}>
+              <View style={styles.greetingRow}>
+                <View style={styles.greetingDot} />
+                <Text style={styles.greeting}>{t('dashboard.hello', { name: user.full_name.trim().split(/\s+/)[0] })}</Text>
+              </View>
+              <Text style={[styles.welcomeTitle, compact && styles.welcomeTitleCompact]}>{t('dashboard.welcome')}</Text>
+              <Text style={styles.welcomeHint}>{t('dashboard.welcomeHint')}</Text>
+            </View>
+            {compact ? null : <CareArtwork small />}
+          </Enter>
+          <Text accessibilityRole="header" aria-level={2} style={styles.sectionLabel}>{t('dashboard.snapshot')}</Text>
           <View style={[styles.metricGrid, wide && styles.metricGridWide]}>
             <View style={[styles.metricPair, stackMetrics && styles.metricGridStack]}>
               <Metric
@@ -124,6 +138,7 @@ export function DashboardScreen({ onNavigate }: { onNavigate: Navigate }) {
                 value={stats.today_net}
                 format={money}
                 featured
+                index={0}
                 {...metricLayout}
               />
               <Metric
@@ -131,6 +146,7 @@ export function DashboardScreen({ onNavigate }: { onNavigate: Navigate }) {
                 label={ownOnly ? t('dashboard.myOrdersToday') : t('dashboard.ordersToday')}
                 value={stats.today_orders}
                 note={stats.today_orders > 0 ? t('dashboard.average', { amount: money(stats.today_net / stats.today_orders) }) : undefined}
+                index={1}
                 {...metricLayout}
               />
             </View>
@@ -140,13 +156,17 @@ export function DashboardScreen({ onNavigate }: { onNavigate: Navigate }) {
                 label={t('dashboard.sellableUnits')}
                 value={stats.sellable_units}
                 note={tn('count.activeMedicines', stats.active_medicines)}
+                index={2}
                 {...metricLayout}
               />
-              <Metric icon="layers-outline" label={t('dashboard.stockValue')} value={stats.inventory_value} format={money} {...metricLayout} />
+              <Metric icon="layers-outline" label={t('dashboard.stockValue')} value={stats.inventory_value} format={money} index={3} {...metricLayout} />
             </View>
           </View>
 
-          <DashboardPanels data={data} attention={attention} ownOnly={ownOnly} onNavigate={onNavigate} wide={wide} />
+          <Text accessibilityRole="header" aria-level={2} style={styles.sectionLabel}>{t('dashboard.activity')}</Text>
+          <Enter delay={220}>
+            <DashboardPanels data={data} attention={attention} ownOnly={ownOnly} onNavigate={onNavigate} wide={wide} />
+          </Enter>
         </>
       ) : null}
     </ScrollView>
@@ -199,7 +219,7 @@ function DashboardPanels({
   );
 
   const stockPanel = (
-    <Panel title={t('dashboard.lowStockTitle')}>
+    <Panel title={t('dashboard.lowStockTitle')} icon="cube-outline">
       {data.lowStock.length === 0 ? (
         <EmptyState icon="checkmark-circle-outline" text={t('dashboard.noLowStock')} />
       ) : (
@@ -225,7 +245,7 @@ function DashboardPanels({
   );
 
   const attentionPanel = (
-    <Panel title={t('dashboard.attention')} highlighted={attention.length > 0}>
+    <Panel title={t('dashboard.attention')} icon="flash-outline" highlighted={attention.length > 0}>
       {attention.length === 0 ? (
         <EmptyState
           icon="checkmark-circle-outline"
@@ -259,7 +279,7 @@ function DashboardPanels({
   );
 
   const expiryPanel = (
-    <Panel title={t('dashboard.expiryAlerts')}>
+    <Panel title={t('dashboard.expiryAlerts')} icon="calendar-outline">
       {data.expiring.length === 0 ? (
         <EmptyState icon="calendar-outline" text={t('dashboard.noExpiring')} />
       ) : (
@@ -312,7 +332,7 @@ function DashboardPanels({
 }
 
 function Metric({
-  icon, label, value, format = formatNumber, note, featured = false, stacked, compact,
+  icon, label, value, format = formatNumber, note, featured = false, stacked, compact, index,
 }: {
   icon: IconName;
   label: string;
@@ -322,30 +342,35 @@ function Metric({
   featured?: boolean;
   stacked: boolean;
   compact: boolean;
+  index: number;
 }) {
   const { colors } = useTheme();
   const styles = useStyles();
 
   return (
-    <View style={[styles.metric, featured && styles.metricFeatured, stacked && styles.metricStacked, compact && styles.metricCompact]}>
+    <Enter delay={100 + index * 55} style={[styles.metric, featured && styles.metricFeatured, stacked && styles.metricStacked, compact && styles.metricCompact]}>
       <View style={[styles.metricIcon, featured && styles.metricIconFeatured, stacked && styles.metricIconStacked]}>
-        <Icon name={icon} size={19} color={featured ? forest.accent : colors.primary} />
+        <Icon name={icon} size={19} color={featured ? forest.surface : colors.primary} />
       </View>
       <View style={stacked && styles.rowText}>
         <Text style={[styles.metricLabel, featured && styles.metricLabelFeatured]}>{label}</Text>
         <CountUp value={value} format={format} style={[styles.metricValue, compact && styles.metricValueCompact, featured && styles.metricValueFeatured]} />
         {note ? <Text style={styles.metricNote}>{note}</Text> : null}
       </View>
-    </View>
+    </Enter>
   );
 }
 
-function Panel({ title, action, children, highlighted }: { title: string; action?: ReactNode; children: ReactNode; highlighted?: boolean }) {
+function Panel({ title, action, children, highlighted, icon = 'receipt-outline' }: { title: string; action?: ReactNode; children: ReactNode; highlighted?: boolean; icon?: IconName }) {
+  const { colors } = useTheme();
   const styles = useStyles();
   return (
     <ListGroup>
       <View style={[styles.panelHeader, highlighted && styles.alertHeader]}>
-        <Text accessibilityRole="header" aria-level={2} style={styles.panelTitle}>{title}</Text>
+        <View style={styles.panelHeading}>
+          <Icon name={icon} size={18} color={highlighted ? colors.warning : colors.primary} />
+          <Text accessibilityRole="header" aria-level={3} style={styles.panelTitle}>{title}</Text>
+        </View>
         {action}
       </View>
       {children}
@@ -354,55 +379,66 @@ function Panel({ title, action, children, highlighted }: { title: string; action
 }
 
 const useStyles = makeStyles((colors) => ({
-  content: { paddingTop: 32, gap: 24 },
-  contentCompact: { paddingTop: 22, gap: 18 },
+  content: { paddingTop: 28, gap: 20 },
+  contentCompact: { paddingTop: 20, gap: 16 },
   header: { gap: 17 },
   headerWide: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 20 },
   headerText: { flexShrink: 1, gap: 8 },
-  title: { fontSize: 45, lineHeight: 51, fontWeight: '700', letterSpacing: -1.8, color: colors.text },
-  titleCompact: { fontSize: 34, lineHeight: 40, letterSpacing: -1.2 },
-  dateLine: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 7, paddingVertical: 5, paddingHorizontal: 10, borderRadius: 8, backgroundColor: colors.surfaceAlt },
+  title: { fontSize: 36, lineHeight: 43, fontWeight: '700', letterSpacing: -1.4, color: colors.text },
+  titleCompact: { fontSize: 30, lineHeight: 37, letterSpacing: -1 },
+  dateLine: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 7 },
   dateText: { flexShrink: 1, fontSize: 13, color: colors.muted },
   actions: { flexDirection: 'row', flexWrap: 'wrap', flexShrink: 1, gap: 8, alignItems: 'stretch' },
   actionsWide: { justifyContent: 'flex-end' },
   compactPrimary: { flexBasis: '100%' },
   compactAction: { flexGrow: 1, flexBasis: 140, paddingHorizontal: 9 },
+  welcome: { backgroundColor: forest.surface, borderRadius: 24, paddingLeft: 28, paddingRight: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', overflow: 'hidden', minHeight: 166, borderWidth: 1, borderColor: forest.line },
+  welcomeCompact: { padding: 20, minHeight: 162 },
+  welcomeCopy: { flex: 1, gap: 9, paddingVertical: 22 },
+  greetingRow: { flexDirection: 'row', alignItems: 'center', gap: 7 },
+  greetingDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: forest.accent },
+  greeting: { fontSize: 12, fontWeight: '500', color: forest.accent, flexShrink: 1 },
+  welcomeTitle: { color: forest.text, fontSize: 28, fontWeight: '600', lineHeight: 35, letterSpacing: -0.7 },
+  welcomeTitleCompact: { fontSize: 25, lineHeight: 31 },
+  welcomeHint: { color: forest.muted, fontSize: 13, lineHeight: 20 },
+  sectionLabel: { fontSize: 12, fontWeight: '600', letterSpacing: 0.8, color: colors.muted, marginTop: 4, marginBottom: -7 },
   metricGrid: { gap: 12 },
   metricGridWide: { flexDirection: 'row', gap: 14 },
   metricGridStack: { flexDirection: 'column' },
   metricPair: { flex: 1, flexDirection: 'row', gap: 12, minWidth: 0 },
   metric: {
-    flex: 1, minWidth: 0, padding: 16, minHeight: 151, borderWidth: 1, borderColor: colors.border,
+    ...cardShadow, flex: 1, minWidth: 0, padding: 20, minHeight: 170, borderWidth: 1, borderColor: colors.border,
     borderRadius: radiusLg, backgroundColor: colors.surface,
   },
-  metricFeatured: { backgroundColor: forest.surface, borderColor: forest.line },
+  metricFeatured: { backgroundColor: forest.accent, borderColor: forest.accent },
   metricStacked: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 86, paddingVertical: 10 },
   metricCompact: { paddingHorizontal: 13, minHeight: 140 },
   metricIcon: {
     width: 36, height: 36, borderRadius: radius, backgroundColor: colors.surfaceAlt,
     alignItems: 'center', justifyContent: 'center', marginBottom: 11,
   },
-  metricIconFeatured: { backgroundColor: forest.raised },
+  metricIconFeatured: { backgroundColor: '#141D3810' },
   metricIconStacked: { marginBottom: 0 },
-  metricLabel: { color: colors.muted, fontSize: 14, fontWeight: '500' },
-  metricLabelFeatured: { color: forest.muted },
+  metricLabel: { color: colors.muted, fontSize: 12, fontWeight: '500', marginBottom: 5 },
+  metricLabelFeatured: { color: '#3C4D28' },
   metricValue: {
-    color: colors.text, fontSize: 30, fontWeight: '700', lineHeight: 37, letterSpacing: -0.8,
+    color: colors.text, fontSize: 28, fontWeight: '700', lineHeight: 36, letterSpacing: -0.9,
     fontVariant: ['tabular-nums'],
   },
-  metricValueFeatured: { color: forest.accent },
-  metricValueCompact: { fontSize: 26, lineHeight: 34 },
+  metricValueFeatured: { color: forest.surface },
+  metricValueCompact: { fontSize: 24, lineHeight: 32 },
   metricNote: { color: colors.muted, fontSize: 12, marginTop: 1 },
   panelGrid: { flexDirection: 'row', gap: 20, alignItems: 'flex-start' },
   column: { gap: 18, minWidth: 0 },
   columnPrimary: { flex: 1.32 },
   columnSecondary: { flex: 1 },
   panelHeader: {
-    paddingHorizontal: 17, minHeight: 58, paddingVertical: 6, flexDirection: 'row', alignItems: 'center',
+    paddingHorizontal: 20, minHeight: 66, paddingVertical: 9, flexDirection: 'row', alignItems: 'center',
     justifyContent: 'space-between', alignContent: 'center', gap: 8, flexWrap: 'wrap',
   },
   alertHeader: { backgroundColor: colors.warningSoft },
-  panelTitle: { fontSize: 19, fontWeight: '700', color: colors.text, flexShrink: 1 },
+  panelHeading: { flexDirection: 'row', alignItems: 'center', gap: 9, flexShrink: 1 },
+  panelTitle: { fontSize: 16, fontWeight: '600', color: colors.text, flexShrink: 1 },
   panelAction: { minHeight: 44 },
   panelRow: { paddingVertical: 12, paddingHorizontal: 17 },
   line: { flexDirection: 'row', alignItems: 'center', gap: 10 },

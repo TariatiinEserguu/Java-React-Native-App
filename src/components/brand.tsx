@@ -132,8 +132,8 @@ export function FormGlyph({ form, size = 40, rx }: { form: string; size?: number
 const useStyles = makeStyles((colors) => ({
   center: { alignItems: 'center', justifyContent: 'center' },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 9, flexShrink: 1 },
-  brandMark: { width: 36, height: 36, borderRadius: 10, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+  brandMark: { width: 38, height: 38, borderRadius: 13, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   brandMarkInverse: { backgroundColor: forest.accent },
-  brandName: { fontSize: 19, fontWeight: '700', color: colors.text, letterSpacing: -0.55, flexShrink: 1 },
+  brandName: { fontSize: 20, fontWeight: '600', color: colors.text, letterSpacing: -0.7, flexShrink: 1 },
   brandNameInverse: { color: forest.text },
 }));

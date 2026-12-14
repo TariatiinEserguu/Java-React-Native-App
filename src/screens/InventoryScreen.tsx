@@ -445,15 +445,15 @@ function StockChangeForm({ batch, kind, onClose }: { batch: Batch; kind: 'adjust
 }
 
 const useStyles = makeStyles((colors) => ({
-  toolbar: { paddingTop: 14, paddingHorizontal: 16, borderBottomWidth: 1, borderBottomColor: colors.border },
+  toolbar: { paddingTop: 18, paddingHorizontal: 20, borderBottomWidth: 1, borderBottomColor: colors.border },
   toolbarWide: { flexDirection: 'row', alignItems: 'flex-start', gap: 16 },
   modeField: { width: 268 },
   searchField: { flex: 1, minWidth: 0 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingBottom: 14 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingBottom: 18 },
   status: { padding: 16 },
   tableHeading: { backgroundColor: colors.surfaceAlt, borderBottomWidth: 1, borderBottomColor: colors.border, paddingVertical: 11, paddingHorizontal: 16 },
   columnHeading: { color: colors.muted, fontSize: 12, fontWeight: '600' },
-  listItem: { paddingVertical: 12, paddingHorizontal: 16 },
+  listItem: { paddingVertical: 16, paddingHorizontal: 20 },
   batchCell: { flex: 1, minWidth: 0, gap: 3 },
   batchIcon: { width: 40, height: 40, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center', borderRadius: 11, marginRight: 4 },
   batchIconCompact: { width: 34, height: 34, borderRadius: 9, marginRight: 4 },

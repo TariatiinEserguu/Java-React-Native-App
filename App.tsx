@@ -7,7 +7,7 @@ import { loadAsync } from 'expo-font';
 import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 import { Component, Suspense, useEffect, useState, type ComponentType, type ReactNode } from 'react';
-import { ActivityIndicator, Animated, Platform, StyleSheet, useWindowDimensions, View, type LayoutChangeEvent } from 'react-native';
+import { ActivityIndicator, Animated, Platform, ScrollView, StyleSheet, useWindowDimensions, View, type LayoutChangeEvent } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text } from './src/components/Text';
@@ -136,6 +136,7 @@ function Shell() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const { touch } = useSession();
+  const { t } = useI18n();
   const styles = useStyles();
   const wide = width >= WIDE_BREAKPOINT;
   const [active, setActive] = useState(TABS[0].key);
@@ -167,13 +168,29 @@ function Shell() {
 
         {/* Screens stay mounted (hidden when inactive) so search text and the cart persist across tabs. */}
         <View style={styles.workspace}>
-          {TABS.map(({ key, Screen }) => (
-            <TabPane key={key} active={key === active} wide={wide}>
-              <ScreenActivity active={key === active}>
-                <Screen onNavigate={navigate} intent={intent?.tab === key ? intent : null} />
-              </ScreenActivity>
-            </TabPane>
-          ))}
+          {wide ? (
+            <View style={styles.workspaceBar}>
+              <View style={styles.breadcrumb}>
+                <Icon name="apps-outline" size={16} />
+                <Text style={styles.breadcrumbLabel}>{t('workspace.label')}</Text>
+                <Icon name="chevron-forward" size={12} />
+                <Text style={styles.breadcrumbActive}>{t(TABS.find((tab) => tab.key === active)!.label)}</Text>
+              </View>
+              <View style={styles.localBadge}>
+                <View style={styles.statusDot} />
+                <Text style={styles.localLabel}>{t('workspace.local')}</Text>
+              </View>
+            </View>
+          ) : null}
+          <View style={styles.panes}>
+            {TABS.map(({ key, Screen }) => (
+              <TabPane key={key} active={key === active} wide={wide}>
+                <ScreenActivity active={key === active}>
+                  <Screen onNavigate={navigate} intent={intent?.tab === key ? intent : null} />
+                </ScreenActivity>
+              </TabPane>
+            ))}
+          </View>
         </View>
       </View>
 
@@ -235,13 +252,16 @@ function NavRail({ active, onSelect }: { active: string; onSelect: (key: string)
   const { t } = useI18n();
   const { user, logout } = useSession();
   const styles = useStyles();
+  const { height, fontScale } = useWindowDimensions();
   const index = TABS.findIndex((tab) => tab.key === active);
   const { offset, target, onItemLayout } = useIndicator(index, 'y');
   return (
-    <View style={styles.rail}>
+    <ScrollView style={styles.railScroll} contentContainerStyle={styles.rail}>
       <View style={styles.railBrand}>
         <Brand inverse />
+        <Text style={styles.railTagline}>{t('workspace.tagline')}</Text>
       </View>
+      <Text style={styles.menuLabel}>{t('workspace.menu')}</Text>
       <View accessibilityRole="tablist" accessibilityLabel={t('nav.main')} style={styles.railMenu}>
         {/* The highlight glides to the selected item. */}
         {target ? <Animated.View pointerEvents="none" style={[styles.railPill, { height: target.height, transform: [{ translateY: offset }] }]} /> : null}
@@ -249,6 +269,13 @@ function NavRail({ active, onSelect }: { active: string; onSelect: (key: string)
           <TabButton key={tab.key} tab={tab} focused={tab.key === active} onPress={() => onSelect(tab.key)} layout="rail" onLayout={onItemLayout(i)} />
         ))}
       </View>
+      {height >= 900 && fontScale <= 1.15 ? (
+        <View style={styles.railNote}>
+          <View style={styles.railNoteIcon}><Icon name="shield-checkmark-outline" size={20} color={forest.accent} /></View>
+          <Text style={styles.railNoteTitle}>{t('workspace.deviceTitle')}</Text>
+          <Text style={styles.railNoteText}>{t('workspace.deviceHint')}</Text>
+        </View>
+      ) : null}
       <View style={styles.railFooter}>
         {user ? (
           <View style={styles.userRow}>
@@ -271,7 +298,7 @@ function NavRail({ active, onSelect }: { active: string; onSelect: (key: string)
           <ThemeToggle />
         </View>
       </View>
-    </View>
+    </ScrollView>
   );
 }
 
@@ -292,7 +319,7 @@ function TabButton({
   const { colors } = useTheme();
   const styles = useStyles();
   const rail = layout === 'rail';
-  const color = rail ? (focused ? forest.surface : forest.text) : (focused ? colors.primary : colors.muted);
+  const color = rail ? (focused ? forest.surface : forest.muted) : (focused ? colors.primary : colors.muted);
   const ring = rail ? { focusRing: forest.accent } : colors;
   // The icon of the newly selected tab gives a small pop.
   const pop = usePop(focused);
@@ -317,6 +344,7 @@ function TabButton({
       <Text numberOfLines={1} style={[rail ? styles.railLabel : styles.tabLabel, { color }, focused && { fontWeight: '600' }]}>
         {t(tab.label)}
       </Text>
+      {rail && focused ? <View style={styles.activeNavDot} /> : null}
     </PressableScale>
   );
 }
@@ -325,7 +353,15 @@ const useStyles = makeStyles((colors) => ({
   root: { flex: 1, backgroundColor: colors.bg },
   body: { flex: 1, flexDirection: 'row' },
   workspace: { flex: 1, minWidth: 0 },
-  desktopPane: { paddingHorizontal: 20, paddingTop: 8 },
+  panes: { flex: 1, minHeight: 0 },
+  desktopPane: { paddingHorizontal: 18, paddingTop: 4 },
+  workspaceBar: { minHeight: 72, paddingHorizontal: 36, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.surface },
+  breadcrumb: { flexDirection: 'row', alignItems: 'center', gap: 10, flexShrink: 1 },
+  breadcrumbLabel: { color: colors.muted, fontSize: 13 },
+  breadcrumbActive: { color: colors.text, fontSize: 13, fontWeight: '600' },
+  localBadge: { flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: colors.successSoft, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999 },
+  statusDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.success },
+  localLabel: { color: colors.success, fontSize: 12, fontWeight: '500' },
   startup: { alignItems: 'center', justifyContent: 'center', gap: 18, padding: 24 },
   startupError: { color: colors.muted, fontSize: 15, textAlign: 'center' },
   appBar: {
@@ -346,19 +382,27 @@ const useStyles = makeStyles((colors) => ({
     borderTopWidth: 1,
     borderTopColor: colors.border,
     paddingTop: 6,
-    paddingHorizontal: 4,
+    paddingHorizontal: 8,
   },
-  tab: { flex: 1, alignItems: 'center', gap: 2, paddingVertical: 4, minHeight: 48, borderRadius: 8 },
-  tabPill: { position: 'absolute', width: PILL_WIDTH, height: 28, borderRadius: 14, backgroundColor: colors.primarySoft },
+  tab: { flex: 1, alignItems: 'center', gap: 4, paddingVertical: 7, minHeight: 54, borderRadius: 12 },
+  tabPill: { position: 'absolute', width: PILL_WIDTH, height: 32, borderRadius: 12, backgroundColor: colors.primarySoft },
   tabLabel: { fontSize: 11, fontWeight: '500', maxWidth: '100%' },
-  rail: { width: 224, paddingHorizontal: 16, paddingVertical: 20, backgroundColor: forest.surface },
-  railBrand: { paddingHorizontal: 8, paddingTop: 4, paddingBottom: 29, marginBottom: 18, borderBottomWidth: 1, borderColor: forest.line },
-  railMenu: { gap: 6, flex: 1 },
-  railItem: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingVertical: 10, minHeight: 46, borderRadius: 10, ...transition },
+  railScroll: { width: 244, flexGrow: 0, flexShrink: 0, backgroundColor: forest.surface },
+  rail: { flexGrow: 1, paddingHorizontal: 18, paddingVertical: 24 },
+  railBrand: { paddingHorizontal: 6, paddingTop: 2, paddingBottom: 27, marginBottom: 24, borderBottomWidth: 1, borderColor: forest.line },
+  railTagline: { fontSize: 12, color: forest.muted, marginTop: 10, letterSpacing: 0.3 },
+  menuLabel: { color: forest.muted, fontSize: 10, letterSpacing: 1.8, fontWeight: '600', textTransform: 'uppercase', marginLeft: 12, marginBottom: 14 },
+  railMenu: { gap: 6, flexGrow: 1, flexShrink: 0, minHeight: 274 },
+  railItem: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 13, minHeight: 50, borderRadius: 13, ...transition },
   railHover: { backgroundColor: forest.raised },
-  railPill: { position: 'absolute', top: 0, left: 0, right: 0, borderRadius: 10, backgroundColor: forest.accent },
-  railLabel: { fontSize: 15, fontWeight: '500', flexShrink: 1 },
-  railFooter: { padding: 9, gap: 8, borderRadius: 14, backgroundColor: colors.surface },
+  railPill: { position: 'absolute', top: 0, left: 0, right: 0, borderRadius: 13, backgroundColor: forest.accent },
+  railLabel: { fontSize: 14, fontWeight: '500', flex: 1 },
+  activeNavDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: forest.surface },
+  railNote: { padding: 15, borderRadius: 16, backgroundColor: forest.raised, borderWidth: 1, borderColor: forest.line, marginVertical: 20, gap: 7 },
+  railNoteIcon: { marginBottom: 5 },
+  railNoteTitle: { color: forest.text, fontSize: 13, fontWeight: '600' },
+  railNoteText: { color: forest.muted, fontSize: 12, lineHeight: 18 },
+  railFooter: { padding: 12, gap: 9, borderRadius: 16, backgroundColor: colors.surface },
   userRow: { flexDirection: 'row', alignItems: 'center', gap: 7, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: colors.border },
   avatar: { width: 31, height: 31, borderRadius: 8, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
   avatarText: { color: colors.primary, fontWeight: '700', fontSize: 14 },

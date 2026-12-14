@@ -36,10 +36,11 @@ The same five tabs appear in a bottom bar on phones and a sidebar on wider scree
 - Sign in with a username and password. The password field has a show/hide control.
 - On a fresh database, the form creates the first administrator.
 - With demo mode enabled, **Use a sample account** opens the sample workspace as an administrator, pharmacist or cashier.
-- On wide screens, a photo and short description sit beside the form. On phones, the form follows the app bar.
+- On wide screens, an illustrated capsule panel and short description sit beside the form. The artwork gently drifts once, then settles. On phones, the form follows the app bar.
 
 ### Dashboard
 - The heading shows the date alongside shortcuts to a new sale, medicine search, and stock receipt for staff who can receive stock.
+- A personal greeting and illustrated welcome panel introduce the workspace; labeled sections separate today's metrics from activity and inventory.
 - Four cards show net sales and order count for the day, sellable units, and stock value at cost.
 - **Needs attention** opens the relevant expired, expiring or low-stock filter. On phones this panel appears above recent sales.
 - The wider layout pairs recent sales and low stock with the attention queue and batch expiry list.
@@ -95,7 +96,7 @@ The same five tabs appear in a bottom bar on phones and a sidebar on wider scree
 
 | Element | Guideline |
 | --- | --- |
-| Colours | Forest green for the sidebar and featured sales card, with light and dark workspace surfaces. Violet marks prescription-only medicines, amber flags low stock or approaching expiry, and red flags expired or out-of-stock items. Shared colours live in `src/theme.tsx`. |
+| Colours | Navy (`#141D38`) anchors the sidebar and illustrated panels. Electric blue (`#4355DB`) highlights actions on cool white surfaces, and lime (`#D6F68A`) highlights the active navigation and sales card. Dark mode uses ink surfaces and a lighter blue accent. Violet marks prescription-only medicines, green means healthy stock, amber flags low stock or approaching expiry, and red flags expired or out-of-stock items. Shared colours live in `src/theme.tsx`. |
 | Typography | IBM Plex Sans (400/500/600/700): unmistakable I/l/1 and 0/O for drug names and lot numbers, Mongolian Cyrillic and the ₮ sign, tabular figures. 24 pt titles, 15 pt body, 13 pt captions, sentence-case headings; numbers right-aligned |
 | Touch | Minimum 44 × 44 pt targets, 8 pt spacing grid, primary action at bottom within thumb reach |
 | Feedback | Toast for success, inline red text for field errors, confirmation dialog for destructive actions |
@@ -105,5 +106,5 @@ The same five tabs appear in a bottom bar on phones and a sidebar on wider scree
 | Dates | Written per language (`Oct 28, 2026` / `2026 оны 10-р сарын 28`); form input stays `YYYY-MM-DD`. Helper text: "in 23 days" / "3 days ago" |
 | Language | Mongolian (default) and English, switchable at any time; stored data is never translated |
 | Theme | Light and dark; follows the device until the user chooses, then the choice is remembered |
-| Navigation | Bottom tabs on phones, a side rail from 900 px wide; one icon family (Ionicons outline) |
-| Motion | Purposeful and quick (140–320 ms): motion shows where something came from or went — sheets rise and can be dragged closed, highlights slide to the chosen tab, list rows and dashboard figures arrive in sequence, presses get a small spring. Nothing loops except loading skeletons. With *reduce motion* on, only short fades remain. All timings live in `src/components/motion.tsx` |
+| Navigation | Bottom tabs on phones, a scrollable side rail and workspace breadcrumb from 900 px wide; one icon family (Ionicons outline). The extra offline information card appears only when there is sufficient vertical space. |
+| Motion | Controls react in 140–320 ms: sheets rise, highlights slide, cards arrive in sequence, buttons lift on hover, and presses get a small spring. The capsule illustration drifts for 3.6 seconds on mount, then stops. Nothing loops except loading skeletons. With *reduce motion* on, only short fades remain. Timings live in `src/components/motion.tsx`. |

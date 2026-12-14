@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
-import { Animated, Image, KeyboardAvoidingView, Platform, ScrollView, useWindowDimensions, View } from 'react-native';
+import { Animated, KeyboardAvoidingView, Platform, ScrollView, useWindowDimensions, View } from 'react-native';
 
 import { Brand } from '../components/brand';
+import { CareArtwork } from '../components/CareArtwork';
 import { Enter, useShake } from '../components/motion';
 import { LanguageSwitch, ThemeToggle } from '../components/PreferenceControls';
 import { Text } from '../components/Text';
@@ -12,10 +13,9 @@ import { DEMO_ACCOUNTS } from '../db/seed';
 import { useI18n } from '../i18n';
 import { roleLabel } from '../services/permissions';
 import { useSession } from '../session';
-import { forest, makeStyles, useTheme } from '../theme';
+import { cardShadow, forest, makeStyles, useTheme } from '../theme';
 
 const SPLIT_BREAKPOINT = 960;
-const blisterPack = require('../../assets/blister-pack.jpg');
 
 export function LoginScreen() {
   const { createAdministrator, login, needsSetup, retrySetupCheck, setupError } = useSession();
@@ -65,15 +65,26 @@ export function LoginScreen() {
 
       <ScrollView style={styles.scroll} contentContainerStyle={[styles.layout, split && styles.layoutWide]} keyboardShouldPersistTaps="handled">
         {split ? (
-          <View style={styles.hero}>
+          <Enter style={styles.hero}>
             <View style={[styles.heroCopy, spacious && styles.heroCopyWide]}>
+              <View style={styles.heroEyebrowRow}><View style={styles.heroDot} /><Text style={styles.heroEyebrow}>{t('login.eyebrow')}</Text></View>
               <Text style={[styles.heroTitle, spacious && styles.heroTitleWide]}>{t('login.tagline')}</Text>
               <Text style={styles.heroDescription}>{t('login.overview')}</Text>
             </View>
-            <View style={styles.photoFrame}>
-              <Image source={blisterPack} resizeMode="cover" style={styles.heroPhoto} accessible={false} aria-hidden />
+            <CareArtwork />
+            <View style={styles.heroFeatures}>
+              {([
+                ['cube-outline', 'login.feature.stock'],
+                ['bag-check-outline', 'login.feature.sales'],
+                ['cloud-offline-outline', 'login.feature.local'],
+              ] as const).map(([icon, key]) => (
+                <View key={key} style={styles.heroFeature}>
+                  <Icon name={icon} size={16} color={forest.accent} />
+                  <Text style={styles.heroFeatureText}>{t(key)}</Text>
+                </View>
+              ))}
             </View>
-          </View>
+          </Enter>
         ) : null}
 
         <View style={[styles.formPane, split && styles.formPaneWide]}>
@@ -88,6 +99,8 @@ export function LoginScreen() {
             ) : (
               <>
                 <View style={styles.formHeading}>
+                  <View style={styles.formMark}><Icon name={needsSetup ? 'sparkles-outline' : 'finger-print-outline'} size={25} color={colors.primary} /></View>
+                  <Text style={styles.formEyebrow}>{t(needsSetup ? 'login.formEyebrow' : 'login.signInEyebrow')}</Text>
                   <Text accessibilityRole="header" aria-level={1} style={[styles.title, split && styles.titleWide]}>{t(needsSetup ? 'login.setupTitle' : 'login.title')}</Text>
                   <Text style={styles.subtitle}>{t(needsSetup ? 'login.setupDescription' : 'login.description')}</Text>
                 </View>
@@ -134,7 +147,7 @@ export function LoginScreen() {
                   />
                   <Button
                     title={t(needsSetup ? 'login.createAdministrator' : 'login.submit')}
-                    icon={needsSetup ? 'person-add-outline' : 'log-in-outline'}
+                    icon={needsSetup ? 'person-add-outline' : 'arrow-forward-outline'}
                     onPress={() => submit()}
                     loading={busy}
                     disabled={!canSubmit}
@@ -201,21 +214,27 @@ const useStyles = makeStyles((colors) => ({
   topBarWide: { paddingHorizontal: 36, minHeight: 74 },
   preferences: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   layout: { flexGrow: 1 },
-  layoutWide: { flexDirection: 'row', alignSelf: 'center', width: '100%', maxWidth: 1520, padding: 28, gap: 24, minHeight: 650 },
-  hero: { flex: 1.12, minWidth: 0, borderRadius: 24, backgroundColor: forest.surface, padding: 16 },
-  heroCopy: { gap: 16, paddingTop: 29, paddingBottom: 29, paddingHorizontal: 22 },
-  heroCopyWide: { paddingTop: 36, paddingBottom: 38, paddingHorizontal: 32 },
-  heroTitle: { color: forest.text, fontSize: 46, lineHeight: 49, letterSpacing: -1.8, fontWeight: '700', maxWidth: 490 },
-  heroTitleWide: { fontSize: 60, lineHeight: 61, letterSpacing: -2.6, maxWidth: 560 },
+  layoutWide: { flexDirection: 'row', alignSelf: 'center', width: '100%', maxWidth: 1520, padding: 24, gap: 24, minHeight: 700 },
+  hero: { flex: 1.12, minWidth: 0, borderRadius: 28, backgroundColor: forest.surface, padding: 16, overflow: 'hidden', justifyContent: 'space-between', borderWidth: 1, borderColor: forest.line },
+  heroCopy: { gap: 18, paddingTop: 24, paddingBottom: 0, paddingHorizontal: 20 },
+  heroCopyWide: { paddingTop: 30, paddingHorizontal: 28 },
+  heroEyebrowRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 },
+  heroDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: forest.accent },
+  heroEyebrow: { color: forest.accent, fontSize: 10, fontWeight: '500', letterSpacing: 1.5, flexShrink: 1, lineHeight: 16 },
+  heroTitle: { color: forest.text, fontSize: 45, lineHeight: 50, letterSpacing: -1.8, fontWeight: '600', maxWidth: 490 },
+  heroTitleWide: { fontSize: 58, lineHeight: 64, letterSpacing: -2.4, maxWidth: 560 },
   heroDescription: { color: forest.muted, fontSize: 17, lineHeight: 25, maxWidth: 420 },
-  photoFrame: { flex: 1, minHeight: 240, borderRadius: 13, overflow: 'hidden', backgroundColor: forest.raised },
-  heroPhoto: { position: 'absolute', width: '100%', height: '100%' },
-  formPane: { flex: 1, minWidth: 0, alignItems: 'center', paddingVertical: 42, paddingHorizontal: 22 },
-  formPaneWide: { justifyContent: 'center', paddingHorizontal: 42 },
-  form: { width: '100%', maxWidth: 400 },
-  formHeading: { marginBottom: 26, gap: 10 },
-  title: { fontSize: 35, lineHeight: 39, letterSpacing: -1.1, fontWeight: '700', color: colors.text },
-  titleWide: { fontSize: 45, lineHeight: 49, letterSpacing: -1.7 },
+  heroFeatures: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, padding: 16, borderTopWidth: 1, borderTopColor: forest.line },
+  heroFeature: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 5 },
+  heroFeatureText: { color: forest.muted, fontSize: 11 },
+  formPane: { flex: 1, minWidth: 0, alignItems: 'center', paddingVertical: 30, paddingHorizontal: 16 },
+  formPaneWide: { justifyContent: 'center', paddingHorizontal: 30 },
+  form: { ...cardShadow, width: '100%', maxWidth: 450, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 24, padding: 26 },
+  formHeading: { marginBottom: 24, gap: 10 },
+  formMark: { width: 52, height: 52, borderRadius: 16, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
+  formEyebrow: { fontSize: 10, fontWeight: '600', letterSpacing: 1.3, color: colors.primary, lineHeight: 16 },
+  title: { fontSize: 31, lineHeight: 37, letterSpacing: -1.1, fontWeight: '700', color: colors.text },
+  titleWide: { fontSize: 36, lineHeight: 43, letterSpacing: -1.4 },
   subtitle: { color: colors.muted, fontSize: 16, lineHeight: 24 },
   fields: { gap: 3 },
   input: { minHeight: 52, fontSize: 16 },
@@ -226,7 +245,7 @@ const useStyles = makeStyles((colors) => ({
   sampleToggle: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingHorizontal: 10, borderRadius: 8, backgroundColor: colors.primarySoft },
   sampleText: { color: colors.primary, fontSize: 14, fontWeight: '600' },
   sampleList: { gap: 6 },
-  sampleAccount: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, paddingVertical: 8, minHeight: 48, gap: 10, borderWidth: 1, borderColor: colors.border, borderRadius: 9 },
+  sampleAccount: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, paddingVertical: 8, minHeight: 48, gap: 10, borderWidth: 1, borderColor: colors.border, borderRadius: 12 },
   sampleAccountHover: { backgroundColor: colors.surfaceAlt },
   sampleIdentity: { flex: 1, minWidth: 0 },
   sampleRole: { color: colors.text, fontSize: 14, fontWeight: '600' },

@@ -387,17 +387,17 @@ function MedicineDetail({
 }
 
 const useStyles = makeStyles((colors) => ({
-  toolbar: { padding: 16, borderBottomWidth: 1, borderBottomColor: colors.border },
+  toolbar: { padding: 20, borderBottomWidth: 1, borderBottomColor: colors.border },
   filterFields: { gap: 0 },
   filterFieldsWide: { flexDirection: 'row', alignItems: 'flex-end', gap: 12 },
   searchField: { flex: 1, minWidth: 0 },
   categoryFilter: { width: '34%', maxWidth: 240 },
-  chips: { gap: 6, flexDirection: 'row', flexWrap: 'wrap' },
+  chips: { gap: 8, flexDirection: 'row', flexWrap: 'wrap' },
   importButton: { alignSelf: 'flex-start', marginTop: 12 },
   status: { padding: 16 },
   tableHeading: { backgroundColor: colors.surfaceAlt, borderBottomWidth: 1, borderBottomColor: colors.border, paddingVertical: 11, paddingHorizontal: 16 },
   columnHeading: { color: colors.muted, fontSize: 12, fontWeight: '600' },
-  listItem: { paddingVertical: 12, paddingHorizontal: 16 },
+  listItem: { paddingVertical: 16, paddingHorizontal: 20 },
   medicineCell: { flex: 1, minWidth: 0 },
   categoryCell: { flex: 0.5, minWidth: 90 },
   stockCell: { width: 124 },

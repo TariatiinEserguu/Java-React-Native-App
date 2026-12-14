@@ -44,72 +44,72 @@ export type Palette = {
 };
 
 const light: Palette = {
-  bg: '#F4F5F0',
-  surface: '#FDFEFA',
-  surfaceAlt: '#EAEEE5',
-  border: '#DCE3D8',
-  borderStrong: '#849584',
-  text: '#1A2922',
-  muted: '#526259',
-  primary: '#245A45',
-  primaryPressed: '#173D2F',
-  primarySoft: '#E5EFE2',
+  bg: '#F3F5FA',
+  surface: '#FFFFFF',
+  surfaceAlt: '#EDF0F7',
+  border: '#DFE4EF',
+  borderStrong: '#8793AA',
+  text: '#172039',
+  muted: '#5E6A82',
+  primary: '#4355DB',
+  primaryPressed: '#3041B9',
+  primarySoft: '#EAEDFF',
   onPrimary: '#FFFFFF',
   danger: '#C42B2B',
   dangerSoft: '#FCEBEA',
-  success: '#245A45',
-  successSoft: '#E5EFE2',
+  success: '#167259',
+  successSoft: '#E1F5EC',
   warning: '#A85006',
   warningSoft: '#FDF0DF',
   info: '#2F5BB7',
   infoSoft: '#E8EEFA',
   rx: '#6A3FB5',
   rxSoft: '#F0EAFA',
-  neutralSoft: '#EAEEE5',
-  disabledBg: '#E6EAE2',
-  disabledText: '#586359',
-  focusRing: '#245A45',
-  overlay: 'rgba(16, 26, 21, 0.45)',
-  toastSuccess: '#1B2420',
-  toastDanger: '#1B2420',
+  neutralSoft: '#EDF0F7',
+  disabledBg: '#E7EAF2',
+  disabledText: '#657089',
+  focusRing: '#4355DB',
+  overlay: 'rgba(12, 18, 40, 0.5)',
+  toastSuccess: '#172039',
+  toastDanger: '#172039',
   onToast: '#FFFFFF',
-  codeBg: '#17201C',
+  codeBg: '#11182D',
   codeText: '#E3E9E6',
   codePlaceholder: '#7F8B85',
   codeWarning: '#FBBF24',
 };
 
 const dark: Palette = {
-  bg: '#101A16',
-  surface: '#192620',
-  surfaceAlt: '#24362C',
-  border: '#34463A',
-  borderStrong: '#6C8474',
-  text: '#EDF4EA',
-  muted: '#ABBCB0',
-  primary: '#B9DEA9',
-  primaryPressed: '#D6EDCB',
-  primarySoft: '#2C4536',
-  onPrimary: '#182D21',
+  bg: '#0D1222',
+  surface: '#161E33',
+  surfaceAlt: '#202B45',
+  border: '#2C3853',
+  borderStrong: '#7484A5',
+  text: '#F1F4FF',
+  muted: '#AAB6D0',
+  primary: '#ADB9FF',
+  primaryPressed: '#CAD2FF',
+  primarySoft: '#29345B',
+  onPrimary: '#172047',
   danger: '#F47C7C',
   dangerSoft: '#341A1A',
-  success: '#B9DEA9',
-  successSoft: '#2C4536',
+  success: '#83DDB9',
+  successSoft: '#183B33',
   warning: '#F2B54C',
   warningSoft: '#33260F',
   info: '#93AEF2',
   infoSoft: '#18223A',
   rx: '#BDA4F5',
   rxSoft: '#251C3A',
-  neutralSoft: '#24362C',
-  disabledBg: '#24362C',
-  disabledText: '#A2B4A8',
-  focusRing: '#D6EDCB',
+  neutralSoft: '#202B45',
+  disabledBg: '#202B45',
+  disabledText: '#AAB6D0',
+  focusRing: '#CAD2FF',
   overlay: 'rgba(0, 0, 0, 0.62)',
-  toastSuccess: '#E8EEEB',
-  toastDanger: '#E8EEEB',
-  onToast: '#0E1512',
-  codeBg: '#09100D',
+  toastSuccess: '#EDF0FF',
+  toastDanger: '#EDF0FF',
+  onToast: '#11182D',
+  codeBg: '#090E1B',
   codeText: '#E3E9E6',
   codePlaceholder: '#74817B',
   codeWarning: '#FBBF24',
@@ -117,14 +117,20 @@ const dark: Palette = {
 
 export const palettes: Record<ThemeMode, Palette> = { light, dark };
 
-// The sign-in panel, side rail and sales card use the same dark brand colours in both themes.
+// Shared brand ink and lime accents remain consistent across both themes.
 export const forest = {
-  surface: '#173C31',
-  raised: '#285043',
-  line: '#466A5A',
-  text: '#F5F9F0',
-  muted: '#C5D8CB',
-  accent: '#DBEFAC',
+  surface: '#141D38',
+  raised: '#253254',
+  line: '#3D4C70',
+  text: '#F6F8FF',
+  muted: '#B7C4E2',
+  accent: '#D6F68A',
+} as const;
+
+/** Quiet elevation shared by cards; native shadow properties also work on iOS. */
+export const cardShadow = {
+  shadowColor: '#14254C', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.045,
+  shadowRadius: 16, elevation: 1,
 } as const;
 
 export const monoFont = Platform.select({ ios: 'Menlo', android: 'monospace', default: 'monospace' });
@@ -152,9 +158,9 @@ export function fontForWeight(weight: string | number | undefined) {
 
 /** Shared scales so spacing, corners and type stay consistent across screens. */
 /** Buttons, inputs, chips' inner corners. */
-export const radius = 10;
+export const radius = 12;
 /** Grouped lists, panels, sheets and dialogs. */
-export const radiusLg = 16;
+export const radiusLg = 20;
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24 } as const;
 export const fontSize = { caption: 12, small: 13, body: 15, lead: 17, title: 24, display: 30 } as const;
 

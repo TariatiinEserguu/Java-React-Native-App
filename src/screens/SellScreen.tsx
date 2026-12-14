@@ -19,7 +19,7 @@ import { can, CASHIER_MAX_DISCOUNT_PERCENT } from '../services/permissions';
 import { checkout, PAYMENT_METHODS, recordPrescription, type CheckoutResult, type PaymentMethod } from '../services/sales';
 import { getSettings } from '../services/settings';
 import { useUser } from '../session';
-import { makeStyles, radius, radiusLg, useTheme } from '../theme';
+import { cardShadow, makeStyles, radius, radiusLg, useTheme } from '../theme';
 
 type Line = { medicine: Medicine; quantity: number; prescription_id: number | null; prescription_label: string | null };
 
@@ -425,25 +425,25 @@ const useStyles = makeStyles((colors) => ({
   split: { flex: 1, minHeight: 0, flexDirection: 'row', gap: 18 },
   pane: { flex: 1, minHeight: 0 },
   hidden: { display: 'none' },
-  panel: { borderWidth: 1, borderColor: colors.border, borderRadius: radiusLg, backgroundColor: colors.surface, overflow: 'hidden' },
+  panel: { ...cardShadow, borderWidth: 1, borderColor: colors.border, borderRadius: radiusLg, backgroundColor: colors.surface, overflow: 'hidden' },
   catalog: { flex: 1, minWidth: 0, minHeight: 0 },
-  catalogHead: { paddingHorizontal: 14, paddingTop: 14, borderBottomWidth: 1, borderBottomColor: colors.border },
+  catalogHead: { paddingHorizontal: 18, paddingTop: 18, borderBottomWidth: 1, borderBottomColor: colors.border },
   panelHeading: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 14 },
   panelTitle: { flex: 1, fontSize: 17, fontWeight: '600', color: colors.text },
   results: { paddingHorizontal: 12, paddingBottom: 8 },
-  result: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 11, minHeight: 64 },
+  result: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, minHeight: 76 },
   productInfo: { flex: 1, minWidth: 0, gap: 3 },
   productMeta: { flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', columnGap: 8 },
   rowGap: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   name: { fontSize: 15, fontWeight: '600', color: colors.text, flexShrink: 1 },
   muted: { fontSize: 13, color: colors.muted },
   priceCol: { alignItems: 'flex-end', gap: 2 },
-  price: { fontSize: 15, fontWeight: '600', color: colors.text },
+  price: { fontSize: 15, fontWeight: '600', color: colors.primary, fontVariant: ['tabular-nums'] },
   inCart: { fontSize: 12, fontWeight: '600', color: colors.primary },
   addButton: { minHeight: 40 },
   cartColumn: { width: 360, minHeight: 0 },
   mobileCart: { width: '100%', flex: 1 },
-  cartHead: { minHeight: 54, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 8, gap: 10 },
+  cartHead: { minHeight: 66, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 18, paddingVertical: 12, gap: 10, backgroundColor: colors.primarySoft },
   cartRow: { gap: 8, paddingHorizontal: 14, paddingVertical: 11 },
   cartProduct: { gap: 2 },
   cartLineActions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
@@ -456,14 +456,14 @@ const useStyles = makeStyles((colors) => ({
   lineTotal: { textAlign: 'right', fontSize: 16, fontWeight: '600', color: colors.text },
   subtotalRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 },
   subtotalLabel: { fontSize: 14, color: colors.muted },
-  footerTotal: { fontSize: 22, fontWeight: '600', color: colors.text, letterSpacing: -0.4 },
+  footerTotal: { fontSize: 28, fontWeight: '700', color: colors.text, letterSpacing: -0.8, fontVariant: ['tabular-nums'] },
   label: { fontSize: 13, fontWeight: '600', color: colors.text, marginBottom: 6 },
   chips: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
   receiptTitle: { fontSize: 18, fontWeight: '700', textAlign: 'center', color: colors.text },
   receiptMeta: { fontSize: 12, color: colors.muted, textAlign: 'center' },
   receiptFooter: { fontSize: 13, color: colors.muted, textAlign: 'center', marginTop: 10 },
   divider: { height: 1, backgroundColor: colors.border, marginVertical: 8 },
-  cartFooter: { padding: 14, gap: 12, backgroundColor: colors.surfaceAlt },
+  cartFooter: { padding: 18, gap: 14, backgroundColor: colors.surfaceAlt, borderTopWidth: 1, borderTopColor: colors.border },
   barSpace: { paddingBottom: 86 },
   barWrap: { position: 'absolute', left: 22, right: 22, bottom: 22 },
   bar: {
@@ -475,7 +475,7 @@ const useStyles = makeStyles((colors) => ({
     borderRadius: radiusLg,
     backgroundColor: colors.primary,
     elevation: 8,
-    ...(Platform.OS === 'web' ? ({ boxShadow: '0 10px 30px rgba(10, 60, 35, 0.28)', cursor: 'pointer' } as object) : null),
+    ...(Platform.OS === 'web' ? ({ boxShadow: '0 10px 30px rgba(38, 54, 140, 0.28)', cursor: 'pointer' } as object) : null),
   },
   barCount: { fontSize: 12, color: colors.onPrimary, opacity: 0.85 },
   barTotal: { fontSize: 19, fontWeight: '600', color: colors.onPrimary },

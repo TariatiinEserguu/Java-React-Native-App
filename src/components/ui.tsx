@@ -19,7 +19,7 @@ import {
 
 import { Text } from './Text';
 import { useI18n } from '../i18n';
-import { fonts, fontSize, makeStyles, radius, radiusLg, space, transition, useTheme, type Palette } from '../theme';
+import { cardShadow, fonts, fontSize, makeStyles, radius, radiusLg, space, transition, useTheme, type Palette } from '../theme';
 import { nativeDriver, spring, springTo, useAnimatedNumber, useCountUp, useEnterStyle, useIndicator, useReducedMotion } from './motion';
 
 export type IconName = keyof typeof Ionicons.glyphMap;
@@ -60,6 +60,7 @@ export function PressableScale({
   style,
   children,
   pressScale = 0.97,
+  hoverLift = 0,
   enter,
   disabled,
   onPressIn,
@@ -73,15 +74,25 @@ export function PressableScale({
   style?: StyleProp<ViewStyle> | ((state: PressState) => StyleProp<ViewStyle>);
   children?: ReactNode | ((state: PressState) => ReactNode);
   pressScale?: number;
+  hoverLift?: number;
   enter?: AnimatedStyle;
 }) {
   const reduce = useReducedMotion();
   const scale = useAnimatedNumber(1);
+  const lift = useAnimatedNumber(0);
   const [pressed, setPressed] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const state: PressState = { pressed, hovered, focused };
   const animate = !reduce && !disabled && pressScale !== 1;
+
+  useEffect(() => {
+    if (!reduce && !disabled) return;
+    scale.stopAnimation();
+    lift.stopAnimation();
+    scale.setValue(1);
+    lift.setValue(0);
+  }, [reduce, disabled, scale, lift]);
 
   const enterTransform = (enter?.transform as object[] | undefined) ?? [];
   return (
@@ -101,10 +112,12 @@ export function PressableScale({
       }}
       onHoverIn={(e) => {
         setHovered(true);
+        if (!reduce && !disabled && hoverLift) springTo(lift, -hoverLift, spring.press).start();
         onHoverIn?.(e);
       }}
       onHoverOut={(e) => {
         setHovered(false);
+        springTo(lift, 0, spring.press).start();
         onHoverOut?.(e);
       }}
       onFocus={(e) => {
@@ -115,7 +128,7 @@ export function PressableScale({
         setFocused(false);
         onBlur?.(e);
       }}
-      style={[typeof style === 'function' ? style(state) : style, enter ? { opacity: enter.opacity as number } : null, { transform: [...enterTransform, { scale }] }]}
+      style={[typeof style === 'function' ? style(state) : style, enter ? { opacity: enter.opacity as number } : null, { transform: [...enterTransform, { translateY: lift }, { scale }] }]}
     >
       {typeof children === 'function' ? children(state) : children}
     </AnimatedPressable>
@@ -162,6 +175,7 @@ export function Button({
       onPress={onPress}
       disabled={inactive}
       pressScale={small ? 0.95 : 0.97}
+      hoverLift={2}
       style={(state: PressState) => [
         styles.button,
         small && styles.buttonSmall,
@@ -649,8 +663,8 @@ export const screen = {
 
 export const useStyles = makeStyles((colors) => ({
   button: {
-    paddingHorizontal: 16,
-    paddingVertical: 9,
+    paddingHorizontal: 18,
+    paddingVertical: 11,
     borderRadius: radius,
     borderWidth: 1,
     alignItems: 'center',
@@ -663,6 +677,7 @@ export const useStyles = makeStyles((colors) => ({
   buttonTextSmall: { fontSize: fontSize.small },
   iconButton: { width: 36, height: 36, borderRadius: radius, alignItems: 'center', justifyContent: 'center' },
   card: {
+    ...cardShadow,
     backgroundColor: colors.surface,
     borderRadius: radiusLg,
     borderWidth: 1,
@@ -670,8 +685,8 @@ export const useStyles = makeStyles((colors) => ({
     padding: 16,
   },
   header: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginBottom: space.xl },
-  title: { fontSize: 27, fontWeight: '700', color: colors.text, letterSpacing: -0.7, lineHeight: 32 },
-  titleWide: { fontSize: 34, lineHeight: 40, letterSpacing: -1 },
+  title: { fontSize: 29, fontWeight: '700', color: colors.text, letterSpacing: -0.9, lineHeight: 35 },
+  titleWide: { fontSize: 38, lineHeight: 45, letterSpacing: -1.3 },
   subtitle: { fontSize: fontSize.small, color: colors.muted, marginTop: 4, lineHeight: 19 },
   sectionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 26, marginBottom: space.sm, minHeight: 28 },
   sectionTitle: { fontSize: 17, fontWeight: '600', color: colors.text, flexShrink: 1 },
@@ -679,15 +694,15 @@ export const useStyles = makeStyles((colors) => ({
   label: { fontSize: fontSize.small, fontWeight: '600', color: colors.text, marginBottom: 6 },
   input: {
     borderWidth: 1,
-    borderColor: colors.borderStrong,
+    borderColor: colors.border,
     borderRadius: radius,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
     fontSize: fontSize.body,
     fontFamily: fonts.regular,
     color: colors.text,
     backgroundColor: colors.surface,
-    minHeight: 44,
+    minHeight: 48,
   },
   inputError: { borderColor: colors.danger },
   inputWithTrailing: { paddingRight: 54 },
@@ -700,13 +715,13 @@ export const useStyles = makeStyles((colors) => ({
     alignItems: 'center',
     gap: space.sm,
     borderWidth: 1,
-    borderColor: colors.borderStrong,
+    borderColor: colors.border,
     borderRadius: radius,
-    paddingLeft: 12,
+    paddingLeft: 14,
     paddingRight: 4,
     backgroundColor: colors.surface,
     marginBottom: space.md,
-    minHeight: 44,
+    minHeight: 50,
   },
   searchInput: { flex: 1, fontSize: fontSize.body, fontFamily: fonts.regular, color: colors.text, paddingVertical: 10, minWidth: 0, ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null) },
   badge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, alignSelf: 'flex-start', flexShrink: 1 },
@@ -752,7 +767,7 @@ export const useStyles = makeStyles((colors) => ({
   statValue: { fontSize: 24, fontWeight: '600', color: colors.text, marginTop: 8, marginBottom: 2, letterSpacing: -0.4 },
   toggleRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   listItem: { paddingVertical: space.md, marginBottom: space.sm },
-  group: { backgroundColor: colors.surface, borderRadius: radiusLg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
+  group: { ...cardShadow, backgroundColor: colors.surface, borderRadius: radiusLg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
   row: { paddingHorizontal: space.lg, paddingVertical: 12, backgroundColor: colors.surface },
   rowDivider: { borderTopWidth: 1, borderTopColor: colors.border },
   meter: { width: 48, height: 4, borderRadius: 2, backgroundColor: colors.surfaceAlt, overflow: 'hidden' },

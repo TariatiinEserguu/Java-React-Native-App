@@ -11,7 +11,7 @@ import { AccessibilityInfo, Animated, Easing, LayoutAnimation, Platform, type St
 /** The native driver runs animations off the JS thread; react-native-web always animates in JS. */
 export const nativeDriver = Platform.OS !== 'web';
 
-export const duration = { fast: 140, base: 220, slow: 320, count: 700 } as const;
+export const duration = { fast: 140, base: 220, slow: 320, count: 700, drift: 1800 } as const;
 
 export const easing = {
   /** Enters and moves: fast start, long gentle settle. */
