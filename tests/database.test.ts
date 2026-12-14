@@ -79,7 +79,7 @@ describe('migrations', () => {
     await db.execAsync('CREATE VIEW my_report AS SELECT order_number FROM orders; DROP VIEW v_sales;');
 
     const result = await migrate(db, { seed: false });
-    assert.deepEqual(result.applied, [2, 3]);
+    assert.deepEqual(result.applied, [2, 3, 4]);
     assert.equal(await schemaVersion(db), SCHEMA_VERSION);
     assert.equal(await count(db, 'orders'), orders);
     assert.equal(await count(db, 'stock_movements'), movements);
@@ -111,7 +111,7 @@ describe('migrations', () => {
     const movements = await count(db, 'stock_movements');
     const users = await db.getAllAsync<{ user_id: number; password_hash: string }>('SELECT user_id, password_hash FROM users ORDER BY user_id');
 
-    assert.deepEqual((await migrate(db, { seed: false })).applied, [3]);
+    assert.deepEqual((await migrate(db, { seed: false })).applied, [3, 4]);
     for (const account of DEMO_ACCOUNTS) {
       const user = await login(db, account.username, account.password);
       assert.equal(user.full_name, account.full_name);
@@ -132,6 +132,27 @@ describe('migrations', () => {
     await db.runAsync("UPDATE users SET username = 'admin', full_name = 'My Pharmacy Owner' WHERE role = 'ADMIN'");
     await migrate(db, { seed: false });
     assert.equal((await login(db, 'admin', DEMO_ACCOUNTS[0].password)).full_name, 'My Pharmacy Owner');
+  });
+
+  test('corrects the version 3 cashier login while preserving credentials and sales ownership', async () => {
+    const db = openTestDb();
+    await migrate(db);
+    await db.runAsync("UPDATE users SET username = 'munkhbilag', full_name = 'Munkhbilag' WHERE username = 'munkhbileg'");
+    await db.execAsync('PRAGMA user_version = 3;');
+    const before = await first<{ user_id: number; password_hash: string }>(db, "SELECT user_id, password_hash FROM users WHERE username = 'munkhbilag'");
+    const orders = await first<{ n: number }>(db, 'SELECT COUNT(*) AS n FROM orders WHERE user_id = ?', before.user_id);
+    assert.ok(orders.n > 0);
+
+    assert.deepEqual((await migrate(db, { seed: false })).applied, [4]);
+    const cashier = await login(db, 'munkhbileg', 'cashier123');
+    assert.equal(cashier.user_id, before.user_id);
+    assert.equal(cashier.full_name, 'Munkhbileg');
+    assert.equal(cashier.role, 'CASHIER');
+    assert.equal((await first<{ password_hash: string }>(db, 'SELECT password_hash FROM users WHERE user_id = ?', cashier.user_id)).password_hash, before.password_hash);
+    assert.deepEqual(await first(db, 'SELECT COUNT(*) AS n FROM orders WHERE user_id = ?', cashier.user_id), orders);
+    await assert.rejects(login(db, 'munkhbilag', 'cashier123'), /Incorrect username or password/);
+    assert.deepEqual((await migrate(db, { seed: false })).applied, []);
+    assert.deepEqual(await db.getAllAsync('PRAGMA foreign_key_check'), []);
   });
 
   test('a failing upgrade rolls back completely', async () => {

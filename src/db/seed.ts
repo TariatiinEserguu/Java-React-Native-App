@@ -12,18 +12,24 @@ import { sampleCategories, sampleMedicines } from './sampleCatalog';
 export const DEMO_ACCOUNTS: { username: string; password: string; full_name: string; role: Role }[] = [
   { username: 'temuujin', password: 'admin123', full_name: 'Temuujin', role: 'ADMIN' },
   { username: 'khosbayar', password: 'pharm123', full_name: 'Khosbayar', role: 'PHARMACIST' },
-  { username: 'munkhbilag', password: 'cashier123', full_name: 'Munkhbilag', role: 'CASHIER' },
+  { username: 'munkhbileg', password: 'cashier123', full_name: 'Munkhbileg', role: 'CASHIER' },
 ];
 
 /** Only the unchanged, built-in profiles are renamed. IDs, roles and password hashes stay intact. */
 export async function renameLegacyDemoAccounts(db: SQLiteDatabase) {
+  // Freeze migration 3's original targets; later spelling corrections have their own migration.
+  const originalTargets = [
+    { username: 'temuujin', full_name: 'Temuujin', role: 'ADMIN' },
+    { username: 'khosbayar', full_name: 'Khosbayar', role: 'PHARMACIST' },
+    { username: 'munkhbilag', full_name: 'Munkhbilag', role: 'CASHIER' },
+  ];
   const legacy = [
     ['admin', 'Oyuna Batbayar'],
     ['pharmacist', 'Bat-Erdene Ganbold'],
     ['cashier', 'Sarnai Dorj'],
   ] as const;
   for (const [index, [username, name]] of legacy.entries()) {
-    const account = DEMO_ACCOUNTS[index];
+    const account = originalTargets[index];
     await db.runAsync(
       `UPDATE users SET username = ?, full_name = ?
        WHERE username = ? AND full_name = ? AND role = ?

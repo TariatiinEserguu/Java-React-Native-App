@@ -43,7 +43,7 @@ This uses `pharmacare-demo.db`, a separate SQLite database.
 | --- | --- | --- | --- |
 | Temuujin | Administrator | `temuujin` | `admin123` |
 | Khosbayar | Pharmacist | `khosbayar` | `pharm123` |
-| Munkhbilag | Cashier | `munkhbilag` | `cashier123` |
+| Munkhbileg | Cashier | `munkhbileg` | `cashier123` |
 
 Unchanged legacy sample accounts are renamed on upgrade while keeping their IDs, passwords and sales history. Customized profiles are preserved. Non-demo workspaces still create their own first administrator.
 

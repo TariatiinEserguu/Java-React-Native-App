@@ -34,6 +34,17 @@ export const MIGRATIONS: readonly Migration[] = [
       await renameLegacyDemoAccounts(db);
     },
   },
+  {
+    version: 4,
+    name: 'Correct the built-in cashier name to Munkhbileg',
+    up: async (db) => {
+      await db.runAsync(
+        `UPDATE users SET username = 'munkhbileg', full_name = 'Munkhbileg'
+         WHERE username = 'munkhbilag' AND full_name = 'Munkhbilag' AND role = 'CASHIER'
+           AND NOT EXISTS (SELECT 1 FROM users WHERE username = 'munkhbileg')`
+      );
+    },
+  },
 ];
 
 /** The schema version this build of the app expects. */

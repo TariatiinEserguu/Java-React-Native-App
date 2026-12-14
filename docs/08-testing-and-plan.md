@@ -49,7 +49,7 @@ errors or warnings.
 
 ### Manual test script (≈5 minutes, on a phone)
 
-1. Log in as **munkhbilag / cashier123**. Note: no *Receive* button, no Reports, Rx medicines show "Ask a pharmacist".
+1. Log in as **munkhbileg / cashier123**. Note: no *Receive* button, no Reports, Rx medicines show "Ask a pharmacist".
 2. **Sell** → add ParaCare 500 mg × 2 and VitaC Max × 1 → Checkout → Cash → Confirm. Check the receipt.
 3. Log out (More → Log out), log in as **khosbayar / pharm123**.
 4. **Sell** → add Amoxil-M → fill the prescription form → Checkout. The order detail shows "Rx by …".
