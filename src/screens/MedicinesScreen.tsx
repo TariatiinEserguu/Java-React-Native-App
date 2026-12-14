@@ -1,6 +1,6 @@
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { Linking, ScrollView, View } from 'react-native';
 
 import { Text } from '../components/Text';
 import { FormGlyph } from '../components/brand';
@@ -30,13 +30,14 @@ import {
   screen,
 } from '../components/ui';
 import { useDbQuery } from '../db/DataContext';
-import { EMONOS_CATALOG_DATE } from '../db/emonosCatalog';
+import { EMONOS_CATALOG_DATE, emonosProductUrl } from '../db/emonosCatalog';
 import { listBatches, listCategories, listMedicines, type Medicine, type MedicineFilter } from '../db/repository';
 import { daysLabel, formatNumber, medicineLabel, money, shortDate } from '../format';
 import { useI18n, type TranslationKey } from '../i18n';
 import { createMedicine, DOSAGE_FORMS, importEmonosMedicines, setMedicineActive, updateMedicine, type DosageForm, type MedicineInput } from '../services/catalog';
 import { can } from '../services/permissions';
 import { getSettings } from '../services/settings';
+import { friendlyError } from '../db/errors';
 import { useUser } from '../session';
 import { makeStyles, useTheme } from '../theme';
 import { useIntent, type Intent, type Navigate } from './navigation';
@@ -331,12 +332,14 @@ function MedicineDetail({
 }) {
   const { t } = useI18n();
   const styles = useStyles();
+  const toast = useToast();
   const { data: batches } = useDbQuery((db) => (medicine ? listBatches(db, { medicineId: medicine.medicine_id }) : Promise.resolve([])), [medicine?.medicine_id]);
   // Keep the last medicine while the sheet animates closed.
   const [last, setLast] = useState(medicine);
   if (medicine && medicine !== last) setLast(medicine);
   const m = medicine ?? last;
   if (!m) return null;
+  const sourceUrl = emonosProductUrl(m);
   return (
     <Sheet
       visible={!!medicine}
@@ -365,6 +368,18 @@ function MedicineDetail({
         <KeyValue label={t('medicine.sellableStock')} value={`${formatNumber(m.sellable_stock)} (${t('medicine.minShort', { min: m.min_stock_level })})`} />
         <KeyValue label={t('medicine.onShelf')} value={formatNumber(m.stock_on_hand)} />
         <KeyValue label={t('medicine.nextExpiry')} value={m.next_expiry ? shortDate(m.next_expiry) : '—'} />
+        {sourceUrl ? (
+          <View style={styles.catalogSource}>
+            <Text style={styles.muted}>{t('medicine.catalogDate', { date: shortDate(EMONOS_CATALOG_DATE) })}</Text>
+            <Button
+              title={t('medicine.catalogSource')}
+              icon="open-outline"
+              variant="ghost"
+              small
+              onPress={() => { Linking.openURL(sourceUrl).catch((error) => toast(friendlyError(error), 'error')); }}
+            />
+          </View>
+        ) : null}
       </Card>
       <SectionTitle>{t('medicine.batches')}</SectionTitle>
       {batches?.length === 0 ? <EmptyState icon="cube-outline" text={t('medicine.noBatches')} hint={t('medicine.noBatchesHint')} /> : null}
@@ -387,6 +402,7 @@ function MedicineDetail({
 }
 
 const useStyles = makeStyles((colors) => ({
+  catalogSource: { marginTop: 14, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border, alignItems: 'flex-start', gap: 4 },
   toolbar: { padding: 20, borderBottomWidth: 1, borderBottomColor: colors.border },
   filterFields: { gap: 0 },
   filterFieldsWide: { flexDirection: 'row', alignItems: 'flex-end', gap: 12 },

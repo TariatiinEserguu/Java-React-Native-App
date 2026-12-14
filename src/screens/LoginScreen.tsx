@@ -180,7 +180,7 @@ export function LoginScreen() {
                     <PressableScale
                       key={account.username}
                       accessibilityRole="button"
-                      accessibilityLabel={roleLabel(account.role)}
+                      accessibilityLabel={`${account.full_name}, ${roleLabel(account.role)}`}
                       accessibilityState={{ disabled: busy }}
                       onPress={() => submit(account.username, account.password)}
                       disabled={busy}
@@ -188,8 +188,8 @@ export function LoginScreen() {
                       style={(state) => [styles.sampleAccount, state.hovered && styles.sampleAccountHover, focusRing(colors, state)]}
                     >
                       <View style={styles.sampleIdentity}>
-                        <Text style={styles.sampleRole}>{roleLabel(account.role)}</Text>
-                        <Text style={styles.sampleName}>{account.username}</Text>
+                        <Text style={styles.sampleRole}>{account.full_name}</Text>
+                        <Text style={styles.sampleName}>{roleLabel(account.role)} · {account.username}</Text>
                       </View>
                       <Icon name="arrow-forward" size={16} color={colors.primary} />
                     </PressableScale>

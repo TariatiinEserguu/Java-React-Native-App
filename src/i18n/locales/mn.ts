@@ -347,6 +347,8 @@ export const mn: Record<TranslationKey, string> = {
   'medicines.emonosConfirm': 'eMonos-ийн {date}-ны бүтээгдэхүүн, үнийн мэдээллийг импортлох уу? Эхний үлдэгдэл тэг байна.',
   'medicines.emonosAdded': 'eMonos-оос {count} бүтээгдэхүүн импортоллоо.',
   'medicines.emonosNone': 'Шинэ eMonos бүтээгдэхүүн импортлогдсонгүй.',
+  'medicine.catalogDate': 'eMonos-ийн үнийн мэдээлэл: {date}',
+  'medicine.catalogSource': 'Эх бүтээгдэхүүний мэдээлэл харах',
   'medicines.edit': 'Эм засах',
   'medicines.brandPlaceholder': 'жишээ нь: ParaCare',
   'medicines.genericLabel': 'Үйлчлэгч бодисын нэр',

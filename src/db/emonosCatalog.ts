@@ -51,3 +51,11 @@ export const emonosProducts: Readonly<Record<number, EmonosProduct>> = {
   82591: ['Витамин Д3 Кид', 'Cholecalciferol', '1000 IU', 'TABLET', 'pack of 90', 'vitamins', 32900, false],
   9853: ['Цайрын исэлтэй тос', 'Zinc oxide', '10%', 'OINTMENT', 'tube 20 g', 'skin', 5000, false],
 };
+
+/** Matches the original product identity, so unrelated or renamed local entries get no source label. */
+export function emonosProductUrl(medicine: { brand_name: string; generic_name: string; strength: string | null; dosage_form: string; unit: string }) {
+  const match = Object.entries(emonosProducts).find(([, [name, ingredient, strength, form, pack]]) =>
+    medicine.brand_name === name && medicine.generic_name === ingredient && medicine.strength === strength && medicine.dosage_form === form && medicine.unit === pack
+  );
+  return match ? `https://emonos.mn/product/${match[0]}` : null;
+}

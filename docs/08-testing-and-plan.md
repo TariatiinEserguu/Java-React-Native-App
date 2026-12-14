@@ -49,14 +49,14 @@ errors or warnings.
 
 ### Manual test script (≈5 minutes, on a phone)
 
-1. Log in as **cashier / cashier123**. Note: no *Receive* button, no Reports, Rx medicines show "Ask a pharmacist".
+1. Log in as **munkhbilag / cashier123**. Note: no *Receive* button, no Reports, Rx medicines show "Ask a pharmacist".
 2. **Sell** → add ParaCare 500 mg × 2 and VitaC Max × 1 → Checkout → Cash → Confirm. Check the receipt.
-3. Log out (More → Log out), log in as **pharmacist / pharm123**.
+3. Log out (More → Log out), log in as **khosbayar / pharm123**.
 4. **Sell** → add Amoxil-M → fill the prescription form → Checkout. The order detail shows "Rx by …".
 5. **Inventory** → *Expired* → open Ciproxin-M batch CP2404 → *Write off* all 12 (reason pre-filled). Dashboard "Expired" drops by one.
 6. **More → Orders** → open the first sale → *Refund items* → 1 × ParaCare, reason "unopened". Stock goes back up.
 7. **Inventory → Movement log** shows RECEIPT, SALE, RETURN and WRITE_OFF lines.
-8. Log in as **admin / admin123** → **More → Settings & backup** → *Create backup* → sell something → *Restore backup* → the sale is gone.
+8. Log in as **temuujin / admin123** → **More → Settings & backup** → *Create backup* → sell something → *Restore backup* → the sale is gone.
 9. **More → SQL console** → run the *Trigger blocks an edit* and *CHECK blocks bad data* examples to see the database refuse them.
 
 ## 8.3 Implementation status

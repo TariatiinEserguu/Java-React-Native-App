@@ -10,10 +10,28 @@ import { sampleCategories, sampleMedicines } from './sampleCatalog';
 // as the app, so every batch has a RECEIPT movement and every sale is allocated FEFO.
 
 export const DEMO_ACCOUNTS: { username: string; password: string; full_name: string; role: Role }[] = [
-  { username: 'admin', password: 'admin123', full_name: 'Oyuna Batbayar', role: 'ADMIN' },
-  { username: 'pharmacist', password: 'pharm123', full_name: 'Bat-Erdene Ganbold', role: 'PHARMACIST' },
-  { username: 'cashier', password: 'cashier123', full_name: 'Sarnai Dorj', role: 'CASHIER' },
+  { username: 'temuujin', password: 'admin123', full_name: 'Temuujin', role: 'ADMIN' },
+  { username: 'khosbayar', password: 'pharm123', full_name: 'Khosbayar', role: 'PHARMACIST' },
+  { username: 'munkhbilag', password: 'cashier123', full_name: 'Munkhbilag', role: 'CASHIER' },
 ];
+
+/** Only the unchanged, built-in profiles are renamed. IDs, roles and password hashes stay intact. */
+export async function renameLegacyDemoAccounts(db: SQLiteDatabase) {
+  const legacy = [
+    ['admin', 'Oyuna Batbayar'],
+    ['pharmacist', 'Bat-Erdene Ganbold'],
+    ['cashier', 'Sarnai Dorj'],
+  ] as const;
+  for (const [index, [username, name]] of legacy.entries()) {
+    const account = DEMO_ACCOUNTS[index];
+    await db.runAsync(
+      `UPDATE users SET username = ?, full_name = ?
+       WHERE username = ? AND full_name = ? AND role = ?
+         AND NOT EXISTS (SELECT 1 FROM users WHERE username = ?)`,
+      account.username, account.full_name, username, name, account.role, account.username
+    );
+  }
+}
 
 const suppliers: [string, string, string, string][] = [
   ['Altai Med Supply LLC', 'Enkhjin T.', '+976 7011 2233', 'orders@altaimed.example.mn'],
@@ -117,8 +135,9 @@ export async function seed(db: SQLiteDatabase) {
 
   const categoryIds: number[] = [];
   for (const [name, description] of sampleCategories) {
-    const r = await db.runAsync('INSERT INTO categories (category_name, description) VALUES (?, ?)', name, description);
-    categoryIds.push(r.lastInsertRowId);
+    await db.runAsync('INSERT INTO categories (category_name, description) VALUES (?, ?) ON CONFLICT(category_name) DO NOTHING', name, description);
+    const category = await db.getFirstAsync<{ category_id: number }>('SELECT category_id FROM categories WHERE category_name = ?', name);
+    categoryIds.push(category!.category_id);
   }
 
   const supplierIds: number[] = [];

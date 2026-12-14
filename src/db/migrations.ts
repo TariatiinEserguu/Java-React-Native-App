@@ -1,7 +1,8 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { DEFAULT_SETTINGS, HISTORY_TABLE_SQL, INDEXES_SQL, QUERY_INDEXES_SQL, quoteIdent, TABLES_SQL, TRIGGERS_SQL, VIEWS_SQL } from './schema';
-import { seed } from './seed';
+import { insertEmonosCatalog } from './catalog';
+import { renameLegacyDemoAccounts, seed } from './seed';
 import { runInTransaction, serialized } from './transaction';
 
 export type Migration = { version: number; name: string; up: (db: SQLiteDatabase) => Promise<void> };
@@ -24,6 +25,14 @@ export const MIGRATIONS: readonly Migration[] = [
     version: 2,
     name: 'Indexes for daily sales, the stock ledger and FEFO allocation',
     up: (db) => db.execAsync(QUERY_INDEXES_SQL),
+  },
+  {
+    version: 3,
+    name: 'Preload the sourced medicine catalog and rename unchanged sample staff profiles',
+    up: async (db) => {
+      await insertEmonosCatalog(db);
+      await renameLegacyDemoAccounts(db);
+    },
   },
 ];
 
@@ -83,7 +92,8 @@ export type MigrationResult = { from: number; to: number; applied: number[] };
 /**
  * Brings the database up to SCHEMA_VERSION. Runs on every app start (SQLiteProvider.onInit) and
  * after a backup is restored; a database that is already current costs one PRAGMA read.
- * A brand-new database is filled with the demo data unless `seed: false`.
+ * All workspaces get the sourced medicine catalog. A brand-new database also gets sample
+ * accounts, stock and sales unless `seed: false`.
  */
 export async function migrate(db: SQLiteDatabase, options: ConnectionOptions & { seed?: boolean } = {}): Promise<MigrationResult> {
   await configureConnection(db, options);

@@ -346,6 +346,8 @@ export const en = {
   'medicines.emonosConfirm': 'Import products and listed prices from eMonos as of {date}? Stock starts at zero.',
   'medicines.emonosAdded': 'Imported {count} products from eMonos.',
   'medicines.emonosNone': 'No new eMonos products were imported.',
+  'medicine.catalogDate': 'eMonos catalog price snapshot: {date}',
+  'medicine.catalogSource': 'View original product listing',
   'medicines.edit': 'Edit medicine',
   'medicines.brandPlaceholder': 'e.g. ParaCare',
   'medicines.genericLabel': 'Generic name (active ingredient)',

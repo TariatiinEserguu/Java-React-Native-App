@@ -9,6 +9,8 @@ import { getDashboard, getOrderDetail, integrityIssues, listMedicines } from '..
 import { REPORTS } from '../src/db/reports';
 import { setLanguage } from '../src/i18n/core';
 import { migrate } from '../src/db/migrations';
+import { DEMO_ACCOUNTS } from '../src/db/seed';
+import { emonosProductUrl } from '../src/db/emonosCatalog';
 import { BUSINESS_TABLES } from '../src/db/schema';
 import { createMedicine, importEmonosMedicines, updateMedicine } from '../src/services/catalog';
 import { adjustStock, insertBatch, receiveBatch, writeOffStock } from '../src/services/inventory';
@@ -51,9 +53,10 @@ const inDays = async (days: number) => (await first<{ d: string }>("SELECT date(
 beforeEach(async () => {
   db = openTestDb();
   await migrate(db);
-  admin = await login(db, 'admin', 'admin123');
-  pharmacist = await login(db, 'pharmacist', 'pharm123');
-  cashier = await login(db, 'cashier', 'cashier123');
+  const [a, p, c] = DEMO_ACCOUNTS;
+  admin = await login(db, a.username, a.password);
+  pharmacist = await login(db, p.username, p.password);
+  cashier = await login(db, c.username, c.password);
 });
 
 describe('schema and seed', () => {
@@ -73,6 +76,8 @@ describe('schema and seed', () => {
   test('an administrator can import the eMonos catalog into an empty workspace once', async () => {
     const workspace = openTestDb();
     await migrate(workspace, { seed: false });
+    // Clear only this disposable fixture to exercise the manual import into an empty catalog.
+    await workspace.execAsync('DELETE FROM medicines; DELETE FROM categories;');
 
     await assert.rejects(importEmonosMedicines(workspace, pharmacist), PermissionError);
     const imported = await importEmonosMedicines(workspace, admin);
@@ -88,6 +93,8 @@ describe('schema and seed', () => {
     assert.equal(antibiotic.requires_prescription, 1);
 
     const [paracetamol] = await listMedicines(workspace, { search: 'Парацетамол' });
+    assert.equal(emonosProductUrl(paracetamol), 'https://emonos.mn/product/9920');
+    assert.equal(emonosProductUrl({ ...paracetamol, brand_name: 'My own product' }), null);
     assert.equal(paracetamol.selling_price, 1150);
     await workspace.runAsync('UPDATE medicines SET selling_price = 12345 WHERE medicine_id = ?', paracetamol.medicine_id);
     assert.equal(await importEmonosMedicines(workspace, admin), 0);
@@ -127,7 +134,7 @@ describe('passwords and login (TC-01, TC-02)', () => {
   });
 
   test('passwords are stored hashed and verified', async () => {
-    const row = await first<{ password_hash: string; password_salt: string }>("SELECT * FROM users WHERE username = 'admin'");
+    const row = await first<{ password_hash: string; password_salt: string }>('SELECT * FROM users WHERE username = ?', admin.username);
     assert.ok(!row.password_hash.includes('admin123'));
     assert.ok(verifyPassword('admin123', row.password_salt, row.password_hash));
     assert.ok(!verifyPassword('wrong', row.password_salt, row.password_hash));
@@ -136,16 +143,16 @@ describe('passwords and login (TC-01, TC-02)', () => {
 
   test('valid credentials log in, invalid ones get one generic message', async () => {
     assert.equal(admin.role, 'ADMIN');
-    await assert.rejects(login(db, 'admin', 'nope'), /Incorrect username or password/);
+    await assert.rejects(login(db, admin.username, 'nope'), /Incorrect username or password/);
     await assert.rejects(login(db, 'ghost', 'admin123'), /Incorrect username or password/);
   });
 
   test('deactivated users cannot log in; the last admin is protected', async () => {
     await setUserActive(db, admin, cashier.user_id, false);
-    await assert.rejects(login(db, 'cashier', 'cashier123'), /deactivated/);
+    await assert.rejects(login(db, cashier.username, DEMO_ACCOUNTS[2].password), /deactivated/);
     await assert.rejects(updateUser(db, admin, admin.user_id, { full_name: 'X Y', role: 'PHARMACIST' }), /active administrator/);
     await createUser(db, admin, { full_name: 'Second Admin', username: 'admin2', role: 'ADMIN', password: 'secret123' });
-    await updateUser(db, admin, admin.user_id, { full_name: 'Oyuna Batbayar', role: 'PHARMACIST' });
+    await updateUser(db, admin, admin.user_id, { full_name: 'Temuujin', role: 'PHARMACIST' });
   });
 });
 

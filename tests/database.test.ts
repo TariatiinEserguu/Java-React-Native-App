@@ -9,7 +9,9 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { MIGRATIONS, migrate, NewerSchemaError, resetDatabase, SCHEMA_VERSION, schemaVersion } from '../src/db/migrations';
 import { DEFAULT_SETTINGS, TRIGGERS_SQL, VIEWS_SQL } from '../src/db/schema';
-import { seed } from '../src/db/seed';
+import { DEMO_ACCOUNTS, seed } from '../src/db/seed';
+import { emonosProducts } from '../src/db/emonosCatalog';
+import { insertEmonosCatalog } from '../src/db/catalog';
 import { checkDatabase, compactDatabase, databaseInfo, explainQueryPlan, optimizeDatabase } from '../src/db/sqlRunner';
 import { runInTransaction, serialized } from '../src/db/transaction';
 import { setLanguage } from '../src/i18n/core';
@@ -58,10 +60,14 @@ describe('migrations', () => {
     assert.deepEqual(await migrate(db), { from: SCHEMA_VERSION, to: SCHEMA_VERSION, applied: [] });
   });
 
-  test('seed: false creates an empty schema', async () => {
+  test('seed: false loads real medicine listings without sample stock, sales or accounts', async () => {
     const db = openTestDb();
     await migrate(db, { seed: false });
     assert.equal(await count(db, 'orders'), 0);
+    assert.equal(await count(db, 'users'), 0);
+    assert.equal(await count(db, 'medicine_batches'), 0);
+    assert.equal(await count(db, 'medicines'), Object.keys(emonosProducts).length);
+    assert.equal((await first<{ n: number }>(db, 'SELECT COUNT(*) AS n FROM medicines WHERE barcode IS NOT NULL')).n, 0);
     assert.equal(await count(db, 'app_settings'), Object.keys(DEFAULT_SETTINGS).length);
   });
 
@@ -73,8 +79,8 @@ describe('migrations', () => {
     await db.execAsync('CREATE VIEW my_report AS SELECT order_number FROM orders; DROP VIEW v_sales;');
 
     const result = await migrate(db, { seed: false });
-    assert.deepEqual(result.applied, [2]);
-    assert.equal(await schemaVersion(db), 2);
+    assert.deepEqual(result.applied, [2, 3]);
+    assert.equal(await schemaVersion(db), SCHEMA_VERSION);
     assert.equal(await count(db, 'orders'), orders);
     assert.equal(await count(db, 'stock_movements'), movements);
     for (const index of ['idx_orders_sale_day', 'idx_movements_day', 'idx_movements_date', 'idx_batches_fefo']) {
@@ -84,6 +90,48 @@ describe('migrations', () => {
     assert.ok(await exists(db, 'view', 'my_report'), 'user views are kept');
     const health = await checkDatabase(db);
     assert.deepEqual(health, { structure: ['ok'], foreignKeyViolations: 0, issues: [] });
+  });
+
+  test('upgrades existing sample profiles and catalog without replacing prices, credentials or history', async () => {
+    const db = await versionOneDatabase();
+    await MIGRATIONS[1].up(db);
+    await db.execAsync('PRAGMA user_version = 2;');
+    const legacy = [
+      ['admin', 'Oyuna Batbayar'],
+      ['pharmacist', 'Bat-Erdene Ganbold'],
+      ['cashier', 'Sarnai Dorj'],
+    ];
+    for (const [index, [username, name]] of legacy.entries()) {
+      await db.runAsync('UPDATE users SET username = ?, full_name = ? WHERE username = ?', username, name, DEMO_ACCOUNTS[index].username);
+    }
+    // This installation had already imported and customized a real product before the upgrade.
+    await insertEmonosCatalog(db);
+    await db.runAsync("UPDATE medicines SET selling_price = 12345 WHERE brand_name = 'Парацетамол'");
+    const orders = await count(db, 'orders');
+    const movements = await count(db, 'stock_movements');
+    const users = await db.getAllAsync<{ user_id: number; password_hash: string }>('SELECT user_id, password_hash FROM users ORDER BY user_id');
+
+    assert.deepEqual((await migrate(db, { seed: false })).applied, [3]);
+    for (const account of DEMO_ACCOUNTS) {
+      const user = await login(db, account.username, account.password);
+      assert.equal(user.full_name, account.full_name);
+      assert.equal(user.role, account.role);
+    }
+    assert.deepEqual(await db.getAllAsync('SELECT user_id, password_hash FROM users ORDER BY user_id'), users);
+    assert.equal((await first<{ selling_price: number }>(db, "SELECT selling_price FROM medicines WHERE brand_name = 'Парацетамол'")).selling_price, 12345);
+    assert.equal(await count(db, 'orders'), orders);
+    assert.equal(await count(db, 'stock_movements'), movements);
+    const medicines = await count(db, 'medicines');
+    await migrate(db, { seed: false });
+    assert.equal(await count(db, 'medicines'), medicines);
+    assert.deepEqual(await db.getAllAsync('PRAGMA foreign_key_check'), []);
+  });
+
+  test('customized staff profiles are preserved on upgrade', async () => {
+    const db = await versionOneDatabase();
+    await db.runAsync("UPDATE users SET username = 'admin', full_name = 'My Pharmacy Owner' WHERE role = 'ADMIN'");
+    await migrate(db, { seed: false });
+    assert.equal((await login(db, 'admin', DEMO_ACCOUNTS[0].password)).full_name, 'My Pharmacy Owner');
   });
 
   test('a failing upgrade rolls back completely', async () => {
@@ -189,7 +237,9 @@ describe('query plans use indexed lookups', () => {
     assert.match(fefoPlan, /SEARCH medicine_batches USING (?:COVERING )?INDEX (?:idx_batches_fefo|idx_batches_medicine_expiry) \(medicine_id=\? AND expiry_date>\?\)/);
     assert.doesNotMatch(fefoPlan, /TEMP B-TREE/);
     // And FEFO still picks the earliest-expiring sellable batch first.
-    const batches = await sellableBatches(db, 1);
+    const { medicine_id } = await first<{ medicine_id: number }>(db, "SELECT medicine_id FROM medicines WHERE brand_name = 'ParaCare'");
+    const batches = await sellableBatches(db, medicine_id);
+    assert.ok(batches.length > 0);
     assert.deepEqual(
       batches.map((b) => b.expiry_date),
       [...batches.map((b) => b.expiry_date)].sort()

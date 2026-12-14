@@ -24,10 +24,11 @@ npm run web
 
 For Android or iOS, run `npm start` and open the project in Expo Go or use an emulator or simulator.
 On a fresh database, create the first administrator. Set the pharmacy name under **More → Settings**,
-then add a category and a medicine before receiving stock. Use **More → Staff accounts** to add a pharmacist or cashier.
+then receive stock for the preloaded medicines or add your own products. Use **More → Staff accounts** to add a pharmacist or cashier.
 
-To import real product listings, sign in as an administrator and choose **Medicines → Import eMonos catalog**.
-The [eMonos](https://emonos.mn/) snapshot includes listed prices as of December 7, 2026 and starts each product at zero stock.
+Every new or existing workspace automatically receives 24 real product listings from [eMonos](https://emonos.mn/), including paracetamol, ibuprofen, amoxicillin and vitamins.
+The snapshot includes listed package prices as of December 7, 2026 and starts each product at zero stock. Existing medicines and edited prices are preserved.
+Each matching medicine's detail sheet links to the original listing. Administrators can also choose **Medicines → Import eMonos catalog** to add any missing entries.
 The [catalog data](src/db/emonosCatalog.ts) records the eMonos product ID for each entry.
 
 To try the app with sample inventory and sales, start Expo in demo mode and choose **Use a sample account** on the sign-in screen.
@@ -37,6 +38,14 @@ EXPO_PUBLIC_DEMO_MODE=1 npm run web
 ```
 
 This uses `pharmacare-demo.db`, a separate SQLite database.
+
+| Sample staff | Role | Username | Demo password |
+| --- | --- | --- | --- |
+| Temuujin | Administrator | `temuujin` | `admin123` |
+| Khosbayar | Pharmacist | `khosbayar` | `pharm123` |
+| Munkhbilag | Cashier | `munkhbilag` | `cashier123` |
+
+Unchanged legacy sample accounts are renamed on upgrade while keeping their IDs, passwords and sales history. Customized profiles are preserved. Non-demo workspaces still create their own first administrator.
 
 ## Workflows
 

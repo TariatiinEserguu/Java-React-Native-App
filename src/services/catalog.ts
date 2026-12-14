@@ -1,9 +1,8 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import { emonosCategories, emonosProducts } from '../db/emonosCatalog';
+import { insertEmonosCatalog } from '../db/catalog';
 import { runInTransaction } from '../db/transaction';
 import { assertCan, type SessionUser } from './permissions';
-import { getSettings } from './settings';
 import { Checker } from './validate';
 import { t } from '../i18n/core';
 
@@ -127,34 +126,7 @@ export async function importEmonosMedicines(db: SQLiteDatabase, actor: SessionUs
   assertCan(actor, 'categories.write');
   assertCan(actor, 'medicines.write');
 
-  return runInTransaction(db, async (tx) => {
-    const categoryIds = new Map<string, number>();
-    for (const [key, name] of Object.entries(emonosCategories)) {
-      await tx.runAsync(
-        'INSERT INTO categories (category_name) VALUES (?) ON CONFLICT(category_name) DO NOTHING',
-        name
-      );
-      const category = await tx.getFirstAsync<{ category_id: number }>(
-        'SELECT category_id FROM categories WHERE category_name = ? AND is_active = 1', name
-      );
-      if (category) categoryIds.set(key, category.category_id);
-    }
-
-    let added = 0;
-    const { default_min_stock } = await getSettings(tx);
-    for (const [brand, generic, strength, form, unit, category, price, rx] of Object.values(emonosProducts)) {
-      const categoryId = categoryIds.get(category);
-      if (categoryId === undefined) continue;
-      const result = await tx.runAsync(
-        `INSERT INTO medicines (category_id, brand_name, generic_name, strength, dosage_form, unit,
-                                selling_price, min_stock_level, requires_prescription)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`,
-        categoryId, brand, generic, strength, form, unit, price, default_min_stock, rx ? 1 : 0
-      );
-      added += result.changes;
-    }
-    return added;
-  });
+  return runInTransaction(db, insertEmonosCatalog);
 }
 
 // ---- Suppliers ----
